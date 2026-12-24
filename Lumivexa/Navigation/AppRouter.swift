@@ -57,7 +57,15 @@ final class AppRouter {
             loading = false
         }
     }
-    func newVideo() { do { show(.video(try projects.create(.video).id)) } catch { self.error = error.asAppError } }
+    func newVideo() {
+        if AppInfo.Launch.isTesting { newSampleVideo(); return }
+        do { show(.video(try projects.create(.video).id)) } catch { self.error = error.asAppError }
+    }
+    /// Test runs can't drive the system photo picker, so they start from the bundled scenes.
+    private func newSampleVideo() {
+        loading = true
+        Task { do { var urls: [URL] = []; for n in ["ocean", "sunset"] { if let i = Samples.image(n) { let u = Files.temp("mp4"); try await VideoTools.still(i.fitted(longSide: 640), seconds: 2, to: u); urls.append(u) } }; editVideo(urls) } catch { self.error = error.asAppError; loading = false } }
+    }
     func newCollage() { do { let p = try projects.create(.collage); var d = CanvasDocument(); d.collage = CollageSettings(); CanvasEditorModel.relayout(&d); projects.save(d, for: p.id); show(.canvas(p.id)) } catch { self.error = error.asAppError } }
     func use(_ t: Template) { do { let p = try projects.create(.template, name: t.name); projects.save(t.document, for: p.id); show(.canvas(p.id)) } catch { self.error = error.asAppError } }
     func open(_ p: ProjectRecord) { switch p.kind { case .photo: show(.photo(p.id, nil)); case .video: show(.video(p.id)); case .collage, .template: show(.canvas(p.id)) } }

@@ -35,6 +35,7 @@ jobs:
         run: |
           python3 scripts/pick_simulator.py >> "$GITHUB_ENV"
       - name: Build for testing
+        id: build
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project Lumivexa.xcodeproj -scheme Lumivexa \
@@ -48,7 +49,7 @@ jobs:
             -resultBundlePath unit.xcresult 2>&1 \
             | tee unit.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* |METRIC" | head -300
       - name: UI tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           set -o pipefail
           xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
@@ -56,7 +57,7 @@ jobs:
             -resultBundlePath ui.xcresult 2>&1 \
             | tee ui.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* " | head -200
       - name: Export screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           xcrun xcresulttool export attachments --path ui.xcresult --output-path shots || true
           ls shots | head -60 || true
