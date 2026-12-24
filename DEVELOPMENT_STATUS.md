@@ -38,6 +38,7 @@ The simulator has no camera, no Neural Engine and no photo library worth testing
 - [ ] Every camera control, on both cameras, held upright and sideways. Check that saved photos and videos are the right way up, especially front-camera video recorded sideways
 - [ ] Beauty and makeup on real faces: several people, a range of skin tones, glasses, beards, side views, movement. The tests use a drawn face with known positions, so tuning on real faces is still to do
 - [ ] Frame rate and heat with beauty on at 4K and 60 FPS
+- [ ] Video editor responsiveness. In two test runs it stopped responding for up to 30 seconds on the first try, then passed. The likely cause is software-only video rendering on the test Macs, but that is not confirmed
 - [ ] Subject cut-out. Apple's foreground model doesn't run in the simulator
 - [ ] Upscaling time and memory on your oldest supported iPhone
 - [ ] Voice-over, headphones, incoming calls during recording
