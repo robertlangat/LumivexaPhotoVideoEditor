@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write   # publishes simulator screenshots to the `screenshots` branch
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -59,8 +59,14 @@ jobs:
       - name: Export screenshots
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          xcrun xcresulttool export attachments --path ui.xcresult --output-path shots || true
-          ls shots | head -60 || true
+          for r in unit ui; do xcrun xcresulttool export attachments --path $r.xcresult --output-path shots/$r || true; done
+          python3 scripts/collect_screenshots.py shots published
+      - name: Publish screenshots
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.build.outcome == 'success' }}
+        run: |
+          cd published && git init -q -b screenshots && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Screenshots from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -68,3 +74,23 @@ jobs:
           path: |
             *.log
             shots
+  release-build:
+    name: release build (Xcode 26)
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Metal toolchain
+        run: xcodebuild -version && (xcrun metal --version || xcodebuild -downloadComponent MetalToolchain)
+      - name: Release build for devices, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild build -project Lumivexa.xcodeproj -scheme Lumivexa -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee release.log | grep -E "error:|\*\* |warning: .*deprecated" | sort -u | head -80
+          du -sh build/Build/Products/Release-iphoneos/Lumivexa.app

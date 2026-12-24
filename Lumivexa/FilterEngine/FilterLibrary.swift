@@ -76,7 +76,7 @@ enum Texture {
         let offset = CGAffineTransform(translationX: -CGFloat(Int(seed * 977) % 400), y: -CGFloat(Int(seed * 577) % 400))
         let k = CGFloat(amount) * 0.34
         let mono = noise.transformed(by: offset).transformed(by: .init(scaleX: max(s, 0.6), y: max(s, 0.6))).applyingFilter("CIColorMatrix", parameters: [
-            "inputRVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputBVector": CIVector(x: k, y: 0, z: 0, w: 0),
+            "inputRVector": CIVector(x: 0, y: 0, z: 0, w: k), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: k), "inputBVector": CIVector(x: 0, y: 0, z: 0, w: k),
             "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputBiasVector": CIVector(x: 0.5 - k / 2, y: 0.5 - k / 2, z: 0.5 - k / 2, w: 1)]).cropped(to: e)
         let f = CIFilter.overlayBlendMode(); f.inputImage = mono; f.backgroundImage = image
         guard let out = f.outputImage else { return image }

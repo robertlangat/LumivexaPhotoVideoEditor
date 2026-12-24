@@ -35,7 +35,7 @@ struct ImageStats {
     /// Slider values that bring this picture to a balanced exposure, contrast and colour.
     func automaticAdjustments() -> [AdjustmentKind: Double] {
         var out: [AdjustmentKind: Double] = [:]
-        out[.exposure] = max(-45, min(55, (0.46 - median) * 110)).rounded()
+        out[.exposure] = max(-45, min(90, (0.46 - median) * 190)).rounded()
         if median < 0.4 { out[.shadows] = min(50, (0.4 - median) * 130).rounded() }
         if high > 0.94 { out[.highlights] = -min(35, (high - 0.94) * 600).rounded() }
         out[.contrast] = max(0, min(30, (0.8 - (high - low)) * 70)).rounded()

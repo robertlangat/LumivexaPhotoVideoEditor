@@ -93,10 +93,10 @@ enum EffectsEngine {
                 c.setStrokeColor(gray: 1, alpha: (0.2 + 0.35 * r) * a); c.setLineWidth(short * (0.0012 + 0.0016 * r)); c.move(to: p); c.addLine(to: CGPoint(x: p.x + short * 0.006, y: p.y + short * (0.03 + 0.06 * r))); c.strokePath()
             }.blurred(short * 0.0007))
         case .dust:
-            return overlay(particles(e, count: 120, seed: Int(time * 8) + 12, time: 0, drift: .zero) { c, r, p, i in
-                c.setStrokeColor(gray: 1, alpha: 0.5 * a); c.setLineWidth(short * 0.0014)
+            return overlay(particles(e, count: 220, seed: Int(time * 8) + 12, time: 0, drift: .zero) { c, r, p, i in
+                c.setStrokeColor(gray: 1, alpha: 0.5 * a); c.setLineWidth(short * 0.002)
                 if i % 9 == 0 { c.move(to: p); c.addQuadCurve(to: p + CGPoint(x: short * 0.03 * r, y: short * 0.05), control: p + CGPoint(x: short * 0.04, y: 0)); c.strokePath() }
-                else { let s = short * 0.003 * r; c.setFillColor(gray: 1, alpha: 0.6 * a); c.fillEllipse(in: CGRect(x: p.x, y: p.y, width: s, height: s)) }
+                else { let s = short * (0.0015 + 0.005 * r); c.setFillColor(gray: 1, alpha: 0.6 * a); c.fillEllipse(in: CGRect(x: p.x, y: p.y, width: s, height: s)) }
             })
         case .reflection:
             // The lower part becomes water showing the scene above it.

@@ -3,7 +3,7 @@ import XCTest
 final class LumivexaUITests: XCTestCase {
     private var app: XCUIApplication!
     override func setUp() { continueAfterFailure = false; app = XCUIApplication() }
-    private func launch(onboarded: Bool = true) { app.launchArguments = ["-uitest", "-fresh"] + (onboarded ? ["-skipOnboarding"] : []); app.launch() }
+    private func launch(onboarded: Bool = true) { app.launchArguments = ["-uitest", "-fresh"] + (onboarded ? ["-skipOnboarding"] : []); app.launch(); if onboarded { find("home-camera"); pause(3) } }
     private func shot(_ n: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
     @discardableResult private func find(_ id: String, _ t: TimeInterval = 20) -> XCUIElement { let e = app.descendants(matching: .any)[id].firstMatch; XCTAssertTrue(e.waitForExistence(timeout: t), "\(id) not found"); return e }
     private func tap(_ id: String) { find(id).tap() }

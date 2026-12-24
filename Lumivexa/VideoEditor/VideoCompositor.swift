@@ -89,9 +89,10 @@ enum Transition {
         case .crossfade: return a.mixed(with: b, amount: s)
         case .dissolve:
             // Grain-by-grain, unlike the smooth crossfade.
+            // Alpha is the one noise channel Core Image doesn't rescale when it un-premultiplies.
             guard let n = CIFilter.randomGenerator().outputImage else { return a.mixed(with: b, amount: s) }
             let g = max(min(w, h) / 220, 1), cells = n.transformed(by: .init(scaleX: g, y: g)).cropped(to: e), k: CGFloat = 8
-            let m = cells.applyingFilter("CIColorMatrix", parameters: ["inputRVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputBVector": CIVector(x: k, y: 0, z: 0, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputBiasVector": CIVector(x: -k + s * (k + 1), y: -k + s * (k + 1), z: -k + s * (k + 1), w: 1)]).applyingFilter("CIColorClamp")
+            let m = cells.applyingFilter("CIColorMatrix", parameters: ["inputRVector": CIVector(x: 0, y: 0, z: 0, w: k), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: k), "inputBVector": CIVector(x: 0, y: 0, z: 0, w: k), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputBiasVector": CIVector(x: -k + s * (k + 1), y: -k + s * (k + 1), z: -k + s * (k + 1), w: 1)]).applyingFilter("CIColorClamp")
             return b.blended(over: a, mask: m)
         case .slideLeft: return over(at(b, w * (1 - s), 0), a)
         case .slideRight: return over(at(b, -w * (1 - s), 0), a)
