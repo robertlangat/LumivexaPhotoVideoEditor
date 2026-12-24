@@ -47,6 +47,8 @@ struct ElementCanvas: View {
     var onCommit: () -> Void = {}
     var onDoubleTap: (CanvasElement) -> Void = { _ in }
     var onSwap: ((UUID, UUID) -> Void)?
+    /// Picture-in-picture is drawn by the player underneath; only its handles belong here.
+    var hideVideos = false
     @State private var start: CanvasElement?
     @State private var swapTarget: UUID?
 
@@ -65,7 +67,7 @@ struct ElementCanvas: View {
 
     private func item(_ e: CanvasElement, _ pose: ElementPose) -> some View {
         ZStack {
-            ElementBitmap(element: e, canvas: size, media: media, typed: pose.typed).scaleEffect(x: e.flipped ? -1 : 1)
+            if !(hideVideos && e.isVideo) { ElementBitmap(element: e, canvas: size, media: media, typed: pose.typed).scaleEffect(x: e.flipped ? -1 : 1) }
             Color.clear.frame(width: frame(e).width, height: frame(e).height).contentShape(Rectangle())
         }
         .fixedSize().overlay { if swapTarget == e.id { RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.cyan, lineWidth: 4) } }
