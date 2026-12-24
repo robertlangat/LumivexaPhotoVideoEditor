@@ -51,8 +51,9 @@ final class VideoExporter: @unchecked Sendable {
         guard writer.startWriting() else { throw AppError.exportFailed(writer.error?.localizedDescription ?? "") }
         writer.startSession(atSourceTime: .zero)
         let keepGoing = { [self] in !isCancelled }
+        let meter = ProgressMeter(progress)
         await withTaskGroup(of: Void.self) { g in
-            g.addTask { await Self.pump(vOut, vIn, "export.video", keepGoing) { b in progress(min(CMSampleBufferGetPresentationTimeStamp(b).seconds / max(duration, 0.01), 0.99)) } }
+            g.addTask { await Self.pump(vOut, vIn, "export.video", keepGoing) { b in meter.report(min(CMSampleBufferGetPresentationTimeStamp(b).seconds / max(duration, 0.01), 0.99)) } }
             if let aOut, let aIn { g.addTask { await Self.pump(aOut, aIn, "export.audio", keepGoing) { _ in } } }
         }
         if isCancelled { writer.cancelWriting(); try? FileManager.default.removeItem(at: url); throw CancellationError() }
@@ -74,6 +75,13 @@ final class VideoExporter: @unchecked Sendable {
             }
         }
     }
+}
+
+/// Passes on whole percentage points only. A 60 FPS export would otherwise redraw the screen thousands of times.
+final class ProgressMeter: @unchecked Sendable {
+    private let send: @Sendable (Double) -> Void; private var last = -1
+    init(_ send: @escaping @Sendable (Double) -> Void) { self.send = send }
+    func report(_ p: Double) { let n = Int(p * 100); if n > last { last = n; send(p) } }
 }
 
 /// One-off conversions the editor needs.

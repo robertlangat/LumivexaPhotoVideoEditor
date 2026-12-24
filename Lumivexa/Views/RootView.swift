@@ -125,6 +125,6 @@ struct OnboardingArt: View {
                     StickerThumb(id: "stk_quote_07").frame(width: 104).rotationEffect(.degrees(-10)).offset(x: -w * 0.28, y: w * 0.4); StickerThumb(id: "stk_camera").frame(width: 78).rotationEffect(.degrees(14)).offset(x: w * 0.33, y: w * 0.36 + (float ? -4 : 4))
                 }
             }.frame(width: g.size.width, height: g.size.height)
-        }.onAppear { if !still { withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { float = true } } }
+        }.onAppear { if !still && !AppInfo.Launch.isTesting { withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { float = true } } }
     }
 }

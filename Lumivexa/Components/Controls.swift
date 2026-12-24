@@ -130,7 +130,7 @@ struct BusyOverlay: View {
             }
             .padding(28).frame(maxWidth: 280).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26))
         }
-        .onAppear { withAnimation(.linear(duration: 1).repeatForever(autoreverses: false)) { spin = true } }
+        .onAppear { if !AppInfo.Launch.isTesting { withAnimation(.linear(duration: 1).repeatForever(autoreverses: false)) { spin = true } } }
         .accessibilityElement(children: .contain).transition(.opacity)
     }
 }

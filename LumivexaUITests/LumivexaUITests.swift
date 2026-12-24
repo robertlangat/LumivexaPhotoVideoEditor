@@ -8,7 +8,7 @@ final class LumivexaUITests: XCTestCase {
     @discardableResult private func find(_ id: String, _ t: TimeInterval = 75) -> XCUIElement { let e = app.descendants(matching: .any)[id].firstMatch; if !e.waitForExistence(timeout: t) { shot("failure-\(id)"); XCTFail("\(id) not found") }; return e }
     private func tap(_ id: String) { find(id).tap() }
     /// Rails scroll sideways, so bring a button on screen first.
-    private func tapInRail(_ id: String, rail: String) { let e = find(id); var n = 0; while !e.isHittable && n < 8 { find(rail).swipeLeft(); n += 1 }; e.tap() }
+    private func tapInRail(_ id: String) { let e = find(id); var n = 0; while e.frame.maxX > app.frame.width - 4 && n < 10 { app.swipeLeft(atHeight: e.frame.midY); pause(0.6); n += 1 }; e.tap() }
     private func pause(_ s: Double = 1.5) { Thread.sleep(forTimeInterval: s) }
 
     func test01Onboarding() { launch(onboarded: false); find("onboarding-next"); pause(); shot("01-onboarding-1"); tap("onboarding-next"); pause(); shot("02-onboarding-2"); tap("onboarding-next"); pause(); shot("03-onboarding-3"); tap("onboarding-next"); find("home-camera"); app.terminate(); app.launchArguments = ["-uitest"]; app.launch(); find("home-camera") }
@@ -20,8 +20,8 @@ final class LumivexaUITests: XCTestCase {
     }
     func test04EditorTools() {
         launch(); tap("home-photo"); find("editor-image"); pause(2)
-        for t in ["Enhance", "Effects", "Beauty", "Makeup"] { tapInRail("tool-\(t)", rail: "tool-Enhance"); pause(3); shot("18-tool-\(t)"); tap("tool-done") }
-        for t in ["Crop", "Retouch", "Brush"] { let e = find("tool-\(t)"); var n = 0; while !e.isHittable && n < 6 { app.swipeLeftNear(find("tool-Crop", 5)); n += 1 }; e.tap(); pause(2); shot("19-tool-\(t)"); tap("tool-done") }
+        for t in ["Enhance", "Effects", "Beauty", "Makeup"] { tapInRail("tool-\(t)"); pause(3); shot("18-tool-\(t)"); tap("tool-done") }
+        for t in ["Crop", "Retouch", "Brush"] { tapInRail("tool-\(t)"); pause(2); shot("19-tool-\(t)"); tap("tool-done") }
     }
     func test05Stickers() { launch(); tap("home-stickers"); find("editor-image"); pause(2); find("sticker-stk_love_letter").tap(); pause(3); shot("20-sticker") }
     func test06Collage() { launch(); tap("home-collage"); pause(3); if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }; find("tool-Layout"); pause(1); shot("21-collage"); tap("tool-Layout"); pause(1); shot("22-collage-layouts") }
@@ -35,4 +35,4 @@ final class LumivexaUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft; pause(3); shot("ipad-editor-landscape"); XCUIDevice.shared.orientation = .portrait
     }
 }
-private extension XCUIApplication { func swipeLeftNear(_ e: XCUIElement) { let y = e.frame.midY, a = coordinate(withNormalizedOffset: .zero); a.withOffset(CGVector(dx: frame.width * 0.8, dy: y)).press(forDuration: 0.05, thenDragTo: a.withOffset(CGVector(dx: frame.width * 0.3, dy: y))) } }
+private extension XCUIApplication { func swipeLeft(atHeight y: CGFloat) { let a = coordinate(withNormalizedOffset: .zero); a.withOffset(CGVector(dx: frame.width * 0.8, dy: y)).press(forDuration: 0.05, thenDragTo: a.withOffset(CGVector(dx: frame.width * 0.3, dy: y))) } }
