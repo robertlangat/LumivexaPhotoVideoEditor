@@ -6,7 +6,7 @@ struct ImageStats {
 
     init(_ image: CIImage) {
         let n = 48
-        guard image.extent.width > 0, !image.extent.isInfinite else { return }
+        guard image.extent.width > 0, !image.extent.isInfinite else { self.init(rgba: []); return }
         let i = image.atOrigin(), small = i.transformed(by: .init(scaleX: CGFloat(n) / i.extent.width, y: CGFloat(n) / i.extent.height), highQualityDownsample: true)
         var px = [UInt8](repeating: 0, count: n * n * 4)
         RenderContext.shared.render(small, toBitmap: &px, rowBytes: n * 4, bounds: CGRect(x: 0, y: 0, width: n, height: n), format: .RGBA8, colorSpace: RenderContext.sRGB)
