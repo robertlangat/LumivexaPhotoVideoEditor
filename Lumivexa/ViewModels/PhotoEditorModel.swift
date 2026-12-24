@@ -79,17 +79,25 @@ final class PhotoEditorModel {
 
     private func reloadBase() async {
         let media = media, file = state.baseFile ?? Self.sourceFile
-        let result = await Task.detached(priority: .userInitiated) { () -> (CIImage, CGImage, ImageStats, [FaceGeometry])? in
-            guard let full = media.image(file) else { return nil }
+        let picture = await Task.detached(priority: .userInitiated) { () -> (CIImage, CGImage)? in
             // Decode once into a plain bitmap; sliders then never touch the original file.
-            guard let cg = RenderContext.cgImage(full.fitted(longSide: 1600)) else { return nil }
-            let small = CIImage(cgImage: cg)
-            return (small, cg, ImageStats(small), FaceDetector.detect(in: small))
+            guard let full = media.image(file), let cg = RenderContext.cgImage(full.fitted(longSide: 1600)) else { return nil }
+            return (CIImage(cgImage: cg), cg)
         }.value
-        guard let (small, cg, stats, faces) = result else { return }
-        proxy = small; before = cg; inputs.stats = stats; inputs.faces = faces; facesReady = true
+        guard let (small, cg) = picture else { return }
+        proxy = small; before = cg; if preview == nil, state == EditState() { preview = cg }
         refresh()
+        // The picture is on screen; measuring it can follow.
+        analysis = Task { [weak self] in
+            let stats = await Task.detached(priority: .userInitiated) { ImageStats(small) }.value
+            guard let self, self.proxy === small else { return }
+            self.inputs.stats = stats; if self.state[.whiteBalance] > 0 { self.refresh() }
+            let faces = await Task.detached(priority: .userInitiated) { FaceDetector.detect(in: small) }.value
+            guard self.proxy === small else { return }
+            self.inputs.faces = faces; self.facesReady = true; if self.state.needsFaces { self.refresh() }
+        }
     }
+    @ObservationIgnored private var analysis: Task<Void, Never>?
 
     /// While cropping, the frame shows the whole straightened picture so the crop box can move freely.
     private var displayState: EditState {
@@ -176,7 +184,7 @@ final class PhotoEditorModel {
     func autoEnhance() {
         guard let proxy else { return }
         run(String(localized: "Reading light and colour…")) { [self] in
-            let faces = inputs.faces
+            await analysis?.value; let faces = inputs.faces
             let (auto, beauty) = await Task.detached { (ImageStats(proxy).automaticAdjustments(), BeautyEngine.automatic(for: proxy, faces: faces)) }.value
             edit { s in auto.forEach { s[$0] = $1 }; if !faces.isEmpty, s.beauty.isEmpty { s.beauty = beauty } }; Haptics.success()
         }
@@ -190,9 +198,8 @@ final class PhotoEditorModel {
     }
     func autoBeauty() {
         guard let proxy else { return }
-        guard !inputs.faces.isEmpty else { error = .noFace; return }
-        let faces = inputs.faces
-        run(String(localized: "Reading light and colour…")) { [self] in
+        run(String(localized: "Looking for faces…")) { [self] in
+            await analysis?.value; let faces = inputs.faces; guard !faces.isEmpty else { throw AppError.noFace }
             let b = await Task.detached { BeautyEngine.automatic(for: proxy, faces: faces) }.value
             edit { $0.beauty = b }; Haptics.success()
         }
@@ -205,7 +212,7 @@ final class PhotoEditorModel {
             let out = try await Upscaler.shared.enhance(full, scale: scale) { p in Task { @MainActor [weak self] in if self?.progress != nil { self?.progress = p } } }
             let name = "ai-\(UUID().uuidString).jpg", media = media
             try await Task.detached { try media.writeJPEG(out, as: name) }.value
-            try Task.checkCancellation(); edit { $0.baseFile = name }; await reloadBase(); Haptics.success()
+            try Task.checkCancellation(); edit { $0.baseFile = name }; facesReady = false; await reloadBase(); Haptics.success()
         }
     }
 
@@ -225,6 +232,7 @@ final class PhotoEditorModel {
     // MARK: Export
     /// Full-resolution render of the committed recipe.
     func fullResolution() async throws -> CIImage {
+        await analysis?.value   // never export beauty or makeup without the faces they belong to
         let s = history.current, media = media; var i = inputs
         return try await Task.detached(priority: .userInitiated) {
             guard let full = media.image(s.baseFile ?? Self.sourceFile) else { throw AppError.missingMedia }
