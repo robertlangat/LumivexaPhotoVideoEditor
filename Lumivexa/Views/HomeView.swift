@@ -44,7 +44,7 @@ struct HomeView: View {
                 AdBanner().padding(.horizontal)
             }.padding(.bottom, 40).frame(maxWidth: 1100).frame(maxWidth: .infinity)
         }
-        .background(Theme.background).overlay(alignment: .top) { Theme.background.frame(height: 0).ignoresSafeArea(edges: .top) }.task { await AdService.shared.startIfNeeded() }.accessibilityIdentifier("home")
+        .background(Theme.background).safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 1).background(Theme.background, ignoresSafeAreaEdges: .top) }.task { await AdService.shared.startIfNeeded() }.accessibilityIdentifier("home")
     }
 
     private var header: some View {

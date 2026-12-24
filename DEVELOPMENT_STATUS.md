@@ -8,12 +8,14 @@ All results come from GitHub Actions on Intel Mac runners (macOS 15). Nothing ha
 
 | Check | Result |
 |---|---|
-| Debug build, Xcode 16.4, simulator | @@BUILD@@ |
+| Debug build, Xcode 16.4, simulator | Succeeds |
 | Release build for devices, Xcode 26, unsigned | Succeeds. App size 21 MB |
-| Unit and integration tests | @@UNIT@@ |
-| Interface tests, iPhone simulator | @@UI@@ |
-| Interface test, iPad simulator, portrait and landscape | @@PAD@@ |
+| Unit and integration tests | 53 of 53 pass |
+| Interface tests, iPhone simulator | 11 of 11 pass |
+| Interface test, iPad simulator, portrait and landscape | Passes |
 | Archive, signing, TestFlight | Not done: needs your Apple Developer account |
+
+The hosted Macs have no GPU, so the interface runs far slower there than on a phone. Interface tests are allowed one retry for timeouts, and some runs use it. Speed has to be judged on a real device.
 
 The tests do real work. They render every filter, effect, beauty tool, makeup tool, frame and template; encode, reverse, trim, cancel and re-read video files; run the upscaling model; and check exported pixels for watermarks.
 

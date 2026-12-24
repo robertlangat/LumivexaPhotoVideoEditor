@@ -77,8 +77,8 @@ struct PhotoEditorView: View {
             .gesture(canvasDrag, including: brushing || model.tool == .crop ? .subviews : .all)
             .simultaneousGesture(MagnifyGesture().onChanged { zoom = min(max(zoomStart * $0.magnification, 1), 8) }.onEnded { _ in zoomStart = zoom; if zoom == 1 { withAnimation { pan = .zero; panStart = .zero } } }, including: model.selection == nil && model.tool != .crop ? .all : .subviews)
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: "circle.lefthalf.filled").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white).frame(width: 42, height: 42).background(.black.opacity(0.5), in: Circle()).padding(12)
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if !comparing { comparing = true; Haptics.tap() } }.onEnded { _ in comparing = false }).accessibilityLabel("Hold to view the original").accessibilityAddTraits(.isButton).accessibilityAction { comparing.toggle() }
+                if model.tool != .crop { Image(systemName: "circle.lefthalf.filled").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white).frame(width: 42, height: 42).background(.black.opacity(0.5), in: Circle()).padding(12)
+                    .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if !comparing { comparing = true; Haptics.tap() } }.onEnded { _ in comparing = false }).accessibilityLabel("Hold to view the original").accessibilityAddTraits(.isButton).accessibilityAction { comparing.toggle() } }
             }
             .overlay(alignment: .top) { if comparing { Text("Original").font(.footnote.bold()).foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 6).background(.black.opacity(0.55), in: Capsule()).padding(10) } }
         }
