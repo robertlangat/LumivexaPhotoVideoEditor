@@ -43,6 +43,9 @@ struct GradeParameters: Hashable {
 }
 
 enum ColourMath {
+    static func grey(_ v: Double) -> SIMD3<Double> { SIMD3(v, v, v) }
+    static func mix(_ a: SIMD3<Double>, _ b: SIMD3<Double>, _ t: Double) -> SIMD3<Double> { a + (b - a) * t }
+    static func faded(_ c: SIMD3<Double>, _ f: Double) -> SIMD3<Double> { let k: Double = 1 - f * 0.28; return c * k + grey(f * 0.13) }
     static func luma(_ c: SIMD3<Double>) -> Double { c.x * 0.2126 + c.y * 0.7152 + c.z * 0.0722 }
     static func clamp(_ c: SIMD3<Double>) -> SIMD3<Double> { simd_clamp(c, .zero, .one) }
     static func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double { let t = min(max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t) }
@@ -94,9 +97,10 @@ enum ColourMath {
         return SIMD3(s(c.x), s(c.y), s(c.z))
     }
     static func warm(_ c: SIMD3<Double>, _ temp: Double, _ tint: Double) -> SIMD3<Double> {
-        c * SIMD3(1 + temp * 0.22 + tint * 0.06, 1 + temp * 0.02 - tint * 0.12, 1 - temp * 0.26 + tint * 0.06)
+        let r: Double = 1 + temp * 0.22 + tint * 0.06, g: Double = 1 + temp * 0.02 - tint * 0.12, b: Double = 1 - temp * 0.26 + tint * 0.06
+        return c * SIMD3(r, g, b)
     }
-    static func saturate(_ c: SIMD3<Double>, _ s: Double) -> SIMD3<Double> { let y = luma(c); return SIMD3(repeating: y) + (c - SIMD3(repeating: y)) * max(1 + s, 0) }
+    static func saturate(_ c: SIMD3<Double>, _ s: Double) -> SIMD3<Double> { let y = grey(luma(c)); let k: Double = max(1 + s, 0); return y + (c - y) * k }
 
     static func apply(_ f: FilterRecipe, to input: SIMD3<Double>) -> SIMD3<Double> {
         var c = input * pow(2, f.exposure)
@@ -110,13 +114,13 @@ enum ColourMath {
         }
         c = contrast(c, f.contrast)
         c = saturate(c, f.saturation)
-        if f.mono > 0 { c = simd_mix(c, SIMD3(repeating: luma(c)), SIMD3(repeating: f.mono)) }
-        let y = luma(clamp(c))
-        if f.shadowAmount > 0 { let w = pow(1 - y, 2) * f.shadowAmount; c += (rgb(f.shadowTint) - SIMD3(repeating: 0.5)) * w }
-        if f.highlightAmount > 0 { let w = y * y * f.highlightAmount; c += (rgb(f.highlightTint) - SIMD3(repeating: 0.5)) * w }
-        if f.lift != 0 { c += SIMD3(repeating: f.lift * pow(1 - y, 3) * 0.35) }
-        if f.rolloff != 0 { c -= SIMD3(repeating: f.rolloff * pow(y, 3) * 0.25) }
-        if f.fade != 0 { c = c * (1 - f.fade * 0.28) + SIMD3(repeating: f.fade * 0.13) }
+        if f.mono > 0 { c = mix(c, grey(luma(c)), f.mono) }
+        let y: Double = luma(clamp(c)), inv: Double = 1 - y
+        if f.shadowAmount > 0 { let w: Double = inv * inv * f.shadowAmount; c += (rgb(f.shadowTint) - grey(0.5)) * w }
+        if f.highlightAmount > 0 { let w: Double = y * y * f.highlightAmount; c += (rgb(f.highlightTint) - grey(0.5)) * w }
+        if f.lift != 0 { let v: Double = f.lift * inv * inv * inv * 0.35; c += grey(v) }
+        if f.rolloff != 0 { let v: Double = f.rolloff * y * y * y * 0.25; c -= grey(v) }
+        if f.fade != 0 { c = faded(c, f.fade) }
         return clamp(c)
     }
 
@@ -127,10 +131,10 @@ enum ColourMath {
         c = clamp(warm(c, p.temperature, p.tint))
         if p.brightness != 0 { let g = pow(2, -p.brightness * 0.9); c = SIMD3(pow(c.x, g), pow(c.y, g), pow(c.z, g)) }
         c = contrast(c, p.contrast)
-        var y = luma(c)
-        if p.shadows != 0 { c += SIMD3(repeating: p.shadows * 0.32 * y.squareRoot() * pow(1 - y, 3) * 2) }
-        if p.highlights != 0 { c += SIMD3(repeating: p.highlights * 0.3 * pow(y, 2.2) * (1 - y * 0.55)) }
-        if p.blackPoint != 0 { let b = p.blackPoint * 0.18; c = p.blackPoint > 0 ? (c - SIMD3(repeating: b)) / (1 - b) : c * (1 + b) - SIMD3(repeating: b) }
+        var y: Double = luma(c)
+        if p.shadows != 0 { let q: Double = 1 - y, v: Double = p.shadows * 0.64 * y.squareRoot() * q * q * q; c += grey(v) }
+        if p.highlights != 0 { let v: Double = p.highlights * 0.3 * pow(y, 2.2) * (1 - y * 0.55); c += grey(v) }
+        if p.blackPoint != 0 { let b: Double = p.blackPoint * 0.18; c = b > 0 ? (c - grey(b)) * (1 / (1 - b)) : c * (1 + b) - grey(b) }
         c = clamp(c)
         if p.saturation != 0 { c = saturate(c, p.saturation) }
         if p.vibrance != 0 {
@@ -152,15 +156,17 @@ enum ColourMath {
         }
         if p.balance.count == 3 {
             y = luma(c)
-            c += p.balance[0] * (0.25 * pow(1 - y, 2)) + p.balance[1] * (y * (1 - y)) * 0.9 + p.balance[2] * (0.25 * y * y)
+            let q: Double = 1 - y, lo: Double = 0.25 * q * q, mid: Double = 0.9 * y * q, hi: Double = 0.25 * y * y
+            c += p.balance[0] * lo; c += p.balance[1] * mid; c += p.balance[2] * hi
             c = clamp(c)
         }
         if p.curves.count == 4 {
-            c = SIMD3(curve(p.curves[1], curve(p.curves[0], c.x)), curve(p.curves[2], curve(p.curves[0], c.y)), curve(p.curves[3], curve(p.curves[0], c.z)))
+            let r = curve(p.curves[0], c.x), g = curve(p.curves[0], c.y), b = curve(p.curves[0], c.z)
+            c = SIMD3(curve(p.curves[1], r), curve(p.curves[2], g), curve(p.curves[3], b))
         }
-        if p.fade != 0 { c = c * (1 - p.fade * 0.28) + SIMD3(repeating: p.fade * 0.13) }
+        if p.fade != 0 { c = faded(c, p.fade) }
         c = clamp(c)
-        if let f = p.filter, p.filterIntensity > 0 { c = simd_mix(c, apply(f, to: c), SIMD3(repeating: p.filterIntensity)) }
+        if let f = p.filter, p.filterIntensity > 0 { c = mix(c, apply(f, to: c), p.filterIntensity) }
         return clamp(c)
     }
 

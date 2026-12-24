@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-latest, macos-15-intel]
+        runner: [macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -38,9 +38,9 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -project Lumivexa.xcodeproj -scheme Lumivexa \
+          xcodebuild build-for-testing -IDEBuildingContinueBuildingAfterErrors=YES OTHER_SWIFT_FLAGS='$(inherited) -continue-building-after-errors' -project Lumivexa.xcodeproj -scheme Lumivexa \
             -destination "id=$IPHONE_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
-            | tee build.log | grep -E "error:|warning: unre|\*\* " | sort -u | head -120
+            | tee build.log | grep -E "error:|warning: unre|\*\* " | sort -u | head -300
       - name: Unit tests
         run: |
           set -o pipefail

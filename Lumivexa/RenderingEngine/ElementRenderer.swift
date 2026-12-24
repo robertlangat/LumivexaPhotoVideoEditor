@@ -120,7 +120,7 @@ enum CanvasRenderer {
         }
     }
     static func render(_ d: CanvasDocument, longSide: CGFloat? = nil, media: MediaStore, videos: [UUID: CIImage] = [:]) -> CIImage {
-        let k = longSide.map { $0 / max(d.width, d.height) } ?? 1
+        let k: Double = longSide.map { Double($0) / max(d.width, d.height) } ?? 1
         let size = CGSize(width: (d.width * k).rounded(), height: (d.height * k).rounded()), rect = CGRect(origin: .zero, size: size)
         var out = background(d.background, size: size, media: media)
         for e in d.elements { if let l = ElementRenderer.layer(e, canvas: size, media: media, video: videos[e.id]) { out = l.composited(over: out).cropped(to: rect) } }
