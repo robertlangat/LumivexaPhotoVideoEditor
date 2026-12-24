@@ -1,0 +1,1192 @@
+[
+{
+"id": "stk_love_letter",
+"name": "Love Letter",
+"category": "Love"
+},
+{
+"id": "stk_kiss_mark",
+"name": "Kiss Mark",
+"category": "Love"
+},
+{
+"id": "stk_heart_with_arrow",
+"name": "Heart With Arrow",
+"category": "Love"
+},
+{
+"id": "stk_smiling_face_with_heart_eyes",
+"name": "Smiling Face With Heart Eyes",
+"category": "Love"
+},
+{
+"id": "stk_smiling_face_with_hearts",
+"name": "Smiling Face With Hearts",
+"category": "Love"
+},
+{
+"id": "stk_face_blowing_a_kiss",
+"name": "Face Blowing A Kiss",
+"category": "Love"
+},
+{
+"id": "stk_rose",
+"name": "Rose",
+"category": "Love"
+},
+{
+"id": "stk_heart_hands",
+"name": "Heart Hands",
+"category": "Love"
+},
+{
+"id": "stk_ring",
+"name": "Ring",
+"category": "Love"
+},
+{
+"id": "stk_heart_with_ribbon",
+"name": "Heart With Ribbon",
+"category": "Love"
+},
+{
+"id": "stk_wedding",
+"name": "Wedding",
+"category": "Love"
+},
+{
+"id": "stk_birthday_cake",
+"name": "Birthday Cake",
+"category": "Birthday"
+},
+{
+"id": "stk_balloon",
+"name": "Balloon",
+"category": "Birthday"
+},
+{
+"id": "stk_party_popper",
+"name": "Party Popper",
+"category": "Birthday"
+},
+{
+"id": "stk_wrapped_gift",
+"name": "Wrapped Gift",
+"category": "Birthday"
+},
+{
+"id": "stk_partying_face",
+"name": "Partying Face",
+"category": "Birthday"
+},
+{
+"id": "stk_cupcake",
+"name": "Cupcake",
+"category": "Birthday"
+},
+{
+"id": "stk_confetti_ball",
+"name": "Confetti Ball",
+"category": "Birthday"
+},
+{
+"id": "stk_candle",
+"name": "Candle",
+"category": "Birthday"
+},
+{
+"id": "stk_shortcake",
+"name": "Shortcake",
+"category": "Birthday"
+},
+{
+"id": "stk_piata",
+"name": "Piata",
+"category": "Birthday"
+},
+{
+"id": "stk_lollipop",
+"name": "Lollipop",
+"category": "Birthday"
+},
+{
+"id": "stk_airplane",
+"name": "Airplane",
+"category": "Travel"
+},
+{
+"id": "stk_world_map",
+"name": "World Map",
+"category": "Travel"
+},
+{
+"id": "stk_luggage",
+"name": "Luggage",
+"category": "Travel"
+},
+{
+"id": "stk_compass",
+"name": "Compass",
+"category": "Travel"
+},
+{
+"id": "stk_camera",
+"name": "Camera",
+"category": "Travel"
+},
+{
+"id": "stk_globe_showing_europe_africa",
+"name": "Globe Showing Europe Africa",
+"category": "Travel"
+},
+{
+"id": "stk_beach_with_umbrella",
+"name": "Beach With Umbrella",
+"category": "Travel"
+},
+{
+"id": "stk_passenger_ship",
+"name": "Passenger Ship",
+"category": "Travel"
+},
+{
+"id": "stk_camping",
+"name": "Camping",
+"category": "Travel"
+},
+{
+"id": "stk_mountain",
+"name": "Mountain",
+"category": "Travel"
+},
+{
+"id": "stk_hot_springs",
+"name": "Hot Springs",
+"category": "Travel"
+},
+{
+"id": "stk_statue_of_liberty",
+"name": "Statue Of Liberty",
+"category": "Travel"
+},
+{
+"id": "stk_fireworks",
+"name": "Fireworks",
+"category": "Celebration"
+},
+{
+"id": "stk_sparkler",
+"name": "Sparkler",
+"category": "Celebration"
+},
+{
+"id": "stk_clinking_glasses",
+"name": "Clinking Glasses",
+"category": "Celebration"
+},
+{
+"id": "stk_bottle_with_popping_cork",
+"name": "Bottle With Popping Cork",
+"category": "Celebration"
+},
+{
+"id": "stk_trophy",
+"name": "Trophy",
+"category": "Celebration"
+},
+{
+"id": "stk_1st_place_medal",
+"name": "1St Place Medal",
+"category": "Celebration"
+},
+{
+"id": "stk_glowing_star",
+"name": "Glowing Star",
+"category": "Celebration"
+},
+{
+"id": "stk_mirror_ball",
+"name": "Mirror Ball",
+"category": "Celebration"
+},
+{
+"id": "stk_firecracker",
+"name": "Firecracker",
+"category": "Celebration"
+},
+{
+"id": "stk_drum",
+"name": "Drum",
+"category": "Celebration"
+},
+{
+"id": "stk_rosette",
+"name": "Rosette",
+"category": "Celebration"
+},
+{
+"id": "stk_zany_face",
+"name": "Zany Face",
+"category": "Funny"
+},
+{
+"id": "stk_clown_face",
+"name": "Clown Face",
+"category": "Funny"
+},
+{
+"id": "stk_face_with_tears_of_joy",
+"name": "Face With Tears Of Joy",
+"category": "Funny"
+},
+{
+"id": "stk_rolling_on_the_floor_laughing",
+"name": "Rolling On The Floor Laughing",
+"category": "Funny"
+},
+{
+"id": "stk_winking_face_with_tongue",
+"name": "Winking Face With Tongue",
+"category": "Funny"
+},
+{
+"id": "stk_exploding_head",
+"name": "Exploding Head",
+"category": "Funny"
+},
+{
+"id": "stk_pile_of_poo",
+"name": "Pile Of Poo",
+"category": "Funny"
+},
+{
+"id": "stk_ghost",
+"name": "Ghost",
+"category": "Funny"
+},
+{
+"id": "stk_alien",
+"name": "Alien",
+"category": "Funny"
+},
+{
+"id": "stk_upside_down_face",
+"name": "Upside Down Face",
+"category": "Funny"
+},
+{
+"id": "stk_melting_face",
+"name": "Melting Face",
+"category": "Funny"
+},
+{
+"id": "stk_disguised_face",
+"name": "Disguised Face",
+"category": "Funny"
+},
+{
+"id": "stk_dress",
+"name": "Dress",
+"category": "Fashion"
+},
+{
+"id": "stk_handbag",
+"name": "Handbag",
+"category": "Fashion"
+},
+{
+"id": "stk_high_heeled_shoe",
+"name": "High Heeled Shoe",
+"category": "Fashion"
+},
+{
+"id": "stk_lipstick",
+"name": "Lipstick",
+"category": "Fashion"
+},
+{
+"id": "stk_crown",
+"name": "Crown",
+"category": "Fashion"
+},
+{
+"id": "stk_sunglasses",
+"name": "Sunglasses",
+"category": "Fashion"
+},
+{
+"id": "stk_womans_hat",
+"name": "Womans Hat",
+"category": "Fashion"
+},
+{
+"id": "stk_kimono",
+"name": "Kimono",
+"category": "Fashion"
+},
+{
+"id": "stk_necktie",
+"name": "Necktie",
+"category": "Fashion"
+},
+{
+"id": "stk_running_shoe",
+"name": "Running Shoe",
+"category": "Fashion"
+},
+{
+"id": "stk_purse",
+"name": "Purse",
+"category": "Fashion"
+},
+{
+"id": "stk_nail_polish",
+"name": "Nail Polish",
+"category": "Fashion"
+},
+{
+"id": "stk_rainbow",
+"name": "Rainbow",
+"category": "Nature"
+},
+{
+"id": "stk_sun",
+"name": "Sun",
+"category": "Nature"
+},
+{
+"id": "stk_crescent_moon",
+"name": "Crescent Moon",
+"category": "Nature"
+},
+{
+"id": "stk_evergreen_tree",
+"name": "Evergreen Tree",
+"category": "Nature"
+},
+{
+"id": "stk_palm_tree",
+"name": "Palm Tree",
+"category": "Nature"
+},
+{
+"id": "stk_water_wave",
+"name": "Water Wave",
+"category": "Nature"
+},
+{
+"id": "stk_high_voltage",
+"name": "High Voltage",
+"category": "Nature"
+},
+{
+"id": "stk_cloud",
+"name": "Cloud",
+"category": "Nature"
+},
+{
+"id": "stk_herb",
+"name": "Herb",
+"category": "Nature"
+},
+{
+"id": "stk_maple_leaf",
+"name": "Maple Leaf",
+"category": "Nature"
+},
+{
+"id": "stk_mushroom",
+"name": "Mushroom",
+"category": "Nature"
+},
+{
+"id": "stk_four_leaf_clover",
+"name": "Four Leaf Clover",
+"category": "Nature"
+},
+{
+"id": "stk_cherry_blossom",
+"name": "Cherry Blossom",
+"category": "Flowers"
+},
+{
+"id": "stk_hibiscus",
+"name": "Hibiscus",
+"category": "Flowers"
+},
+{
+"id": "stk_sunflower",
+"name": "Sunflower",
+"category": "Flowers"
+},
+{
+"id": "stk_tulip",
+"name": "Tulip",
+"category": "Flowers"
+},
+{
+"id": "stk_blossom",
+"name": "Blossom",
+"category": "Flowers"
+},
+{
+"id": "stk_hyacinth",
+"name": "Hyacinth",
+"category": "Flowers"
+},
+{
+"id": "stk_lotus",
+"name": "Lotus",
+"category": "Flowers"
+},
+{
+"id": "stk_bouquet",
+"name": "Bouquet",
+"category": "Flowers"
+},
+{
+"id": "stk_white_flower",
+"name": "White Flower",
+"category": "Flowers"
+},
+{
+"id": "stk_potted_plant",
+"name": "Potted Plant",
+"category": "Flowers"
+},
+{
+"id": "stk_wilted_flower",
+"name": "Wilted Flower",
+"category": "Flowers"
+},
+{
+"id": "stk_lion",
+"name": "Lion",
+"category": "Animals"
+},
+{
+"id": "stk_elephant",
+"name": "Elephant",
+"category": "Animals"
+},
+{
+"id": "stk_giraffe",
+"name": "Giraffe",
+"category": "Animals"
+},
+{
+"id": "stk_zebra",
+"name": "Zebra",
+"category": "Animals"
+},
+{
+"id": "stk_panda",
+"name": "Panda",
+"category": "Animals"
+},
+{
+"id": "stk_fox",
+"name": "Fox",
+"category": "Animals"
+},
+{
+"id": "stk_butterfly",
+"name": "Butterfly",
+"category": "Animals"
+},
+{
+"id": "stk_dog_face",
+"name": "Dog Face",
+"category": "Animals"
+},
+{
+"id": "stk_cat_face",
+"name": "Cat Face",
+"category": "Animals"
+},
+{
+"id": "stk_unicorn",
+"name": "Unicorn",
+"category": "Animals"
+},
+{
+"id": "stk_dolphin",
+"name": "Dolphin",
+"category": "Animals"
+},
+{
+"id": "stk_flamingo",
+"name": "Flamingo",
+"category": "Animals"
+},
+{
+"id": "stk_parrot",
+"name": "Parrot",
+"category": "Animals"
+},
+{
+"id": "stk_koala",
+"name": "Koala",
+"category": "Animals"
+},
+{
+"id": "stk_smiling_face_with_sunglasses",
+"name": "Smiling Face With Sunglasses",
+"category": "Emojis"
+},
+{
+"id": "stk_star_struck",
+"name": "Star Struck",
+"category": "Emojis"
+},
+{
+"id": "stk_smiling_face_with_halo",
+"name": "Smiling Face With Halo",
+"category": "Emojis"
+},
+{
+"id": "stk_hugging_face",
+"name": "Hugging Face",
+"category": "Emojis"
+},
+{
+"id": "stk_thinking_face",
+"name": "Thinking Face",
+"category": "Emojis"
+},
+{
+"id": "stk_winking_face",
+"name": "Winking Face",
+"category": "Emojis"
+},
+{
+"id": "stk_grinning_face_with_smiling_eyes",
+"name": "Grinning Face With Smiling Eyes",
+"category": "Emojis"
+},
+{
+"id": "stk_loudly_crying_face",
+"name": "Loudly Crying Face",
+"category": "Emojis"
+},
+{
+"id": "stk_face_with_open_eyes_and_hand_over_mouth",
+"name": "Face With Open Eyes And Hand Over Mouth",
+"category": "Emojis"
+},
+{
+"id": "stk_nerd_face",
+"name": "Nerd Face",
+"category": "Emojis"
+},
+{
+"id": "stk_cowboy_hat_face",
+"name": "Cowboy Hat Face",
+"category": "Emojis"
+},
+{
+"id": "stk_pleading_face",
+"name": "Pleading Face",
+"category": "Emojis"
+},
+{
+"id": "stk_quote_01",
+"name": "Good Vibes Only",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_02",
+"name": "Dream Big",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_03",
+"name": "Stay Golden",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_04",
+"name": "Hello Sunshine",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_05",
+"name": "Be Kind",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_06",
+"name": "Best Day Ever",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_07",
+"name": "Made With Love",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_08",
+"name": "Keep Shining",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_09",
+"name": "Just Breathe",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_10",
+"name": "Weekend Mode",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_11",
+"name": "Choose Joy",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_12",
+"name": "Oh Snap!",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_13",
+"name": "Glow Up",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_14",
+"name": "Wild & Free",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_15",
+"name": "Karibu Nairobi",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_16",
+"name": "Hakuna Stress",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_17",
+"name": "New Chapter",
+"category": "Quotes"
+},
+{
+"id": "stk_quote_18",
+"name": "Coffee First",
+"category": "Quotes"
+},
+{
+"id": "stk_red_heart",
+"name": "Red Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_orange_heart",
+"name": "Orange Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_yellow_heart",
+"name": "Yellow Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_green_heart",
+"name": "Green Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_blue_heart",
+"name": "Blue Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_purple_heart",
+"name": "Purple Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_pink_heart",
+"name": "Pink Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_light_blue_heart",
+"name": "Light Blue Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_two_hearts",
+"name": "Two Hearts",
+"category": "Hearts"
+},
+{
+"id": "stk_sparkling_heart",
+"name": "Sparkling Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_growing_heart",
+"name": "Growing Heart",
+"category": "Hearts"
+},
+{
+"id": "stk_heart_on_fire",
+"name": "Heart On Fire",
+"category": "Hearts"
+},
+{
+"id": "stk_revolving_hearts",
+"name": "Revolving Hearts",
+"category": "Hearts"
+},
+{
+"id": "stk_gem_stone",
+"name": "Gem Stone",
+"category": "Accessories"
+},
+{
+"id": "stk_glasses",
+"name": "Glasses",
+"category": "Accessories"
+},
+{
+"id": "stk_watch",
+"name": "Watch",
+"category": "Accessories"
+},
+{
+"id": "stk_top_hat",
+"name": "Top Hat",
+"category": "Accessories"
+},
+{
+"id": "stk_billed_cap",
+"name": "Billed Cap",
+"category": "Accessories"
+},
+{
+"id": "stk_scarf",
+"name": "Scarf",
+"category": "Accessories"
+},
+{
+"id": "stk_gloves",
+"name": "Gloves",
+"category": "Accessories"
+},
+{
+"id": "stk_headphone",
+"name": "Headphone",
+"category": "Accessories"
+},
+{
+"id": "stk_backpack",
+"name": "Backpack",
+"category": "Accessories"
+},
+{
+"id": "stk_umbrella",
+"name": "Umbrella",
+"category": "Accessories"
+},
+{
+"id": "stk_ribbon",
+"name": "Ribbon",
+"category": "Accessories"
+},
+{
+"id": "stk_goggles",
+"name": "Goggles",
+"category": "Accessories"
+},
+{
+"id": "stk_christmas_tree",
+"name": "Christmas Tree",
+"category": "Christmas"
+},
+{
+"id": "stk_santa_claus",
+"name": "Santa Claus",
+"category": "Christmas"
+},
+{
+"id": "stk_snowman",
+"name": "Snowman",
+"category": "Christmas"
+},
+{
+"id": "stk_deer",
+"name": "Deer",
+"category": "Christmas"
+},
+{
+"id": "stk_red_envelope",
+"name": "Red Envelope",
+"category": "Christmas"
+},
+{
+"id": "stk_sled",
+"name": "Sled",
+"category": "Christmas"
+},
+{
+"id": "stk_bell",
+"name": "Bell",
+"category": "Christmas"
+},
+{
+"id": "stk_snowflake",
+"name": "Snowflake",
+"category": "Christmas"
+},
+{
+"id": "stk_socks",
+"name": "Socks",
+"category": "Christmas"
+},
+{
+"id": "stk_star",
+"name": "Star",
+"category": "Christmas"
+},
+{
+"id": "stk_cookie",
+"name": "Cookie",
+"category": "Christmas"
+},
+{
+"id": "stk_hourglass_done",
+"name": "Hourglass Done",
+"category": "New Year"
+},
+{
+"id": "stk_sparkles",
+"name": "Sparkles",
+"category": "New Year"
+},
+{
+"id": "stk_alarm_clock",
+"name": "Alarm Clock",
+"category": "New Year"
+},
+{
+"id": "stk_tear_off_calendar",
+"name": "Tear Off Calendar",
+"category": "New Year"
+},
+{
+"id": "stk_carp_streamer",
+"name": "Carp Streamer",
+"category": "New Year"
+},
+{
+"id": "stk_shooting_star",
+"name": "Shooting Star",
+"category": "New Year"
+},
+{
+"id": "stk_clinking_beer_mugs",
+"name": "Clinking Beer Mugs",
+"category": "New Year"
+},
+{
+"id": "stk_red_paper_lantern",
+"name": "Red Paper Lantern",
+"category": "New Year"
+},
+{
+"id": "stk_night_with_stars",
+"name": "Night With Stars",
+"category": "New Year"
+},
+{
+"id": "stk_top_arrow",
+"name": "Top Arrow",
+"category": "New Year"
+},
+{
+"id": "stk_church",
+"name": "Church",
+"category": "Wedding"
+},
+{
+"id": "stk_dove",
+"name": "Dove",
+"category": "Wedding"
+},
+{
+"id": "stk_love_hotel",
+"name": "Love Hotel",
+"category": "Wedding"
+},
+{
+"id": "stk_person_with_veil",
+"name": "Person With Veil",
+"category": "Wedding"
+},
+{
+"id": "stk_person_in_tuxedo",
+"name": "Person In Tuxedo",
+"category": "Wedding"
+},
+{
+"id": "stk_chains",
+"name": "Chains",
+"category": "Wedding"
+},
+{
+"id": "stk_white_heart",
+"name": "White Heart",
+"category": "Wedding"
+},
+{
+"id": "stk_cocktail_glass",
+"name": "Cocktail Glass",
+"category": "Wedding"
+},
+{
+"id": "stk_musical_notes",
+"name": "Musical Notes",
+"category": "Wedding"
+},
+{
+"id": "stk_candy",
+"name": "Candy",
+"category": "Wedding"
+},
+{
+"id": "stk_graduation_cap",
+"name": "Graduation Cap",
+"category": "Graduation"
+},
+{
+"id": "stk_school",
+"name": "School",
+"category": "Graduation"
+},
+{
+"id": "stk_books",
+"name": "Books",
+"category": "Graduation"
+},
+{
+"id": "stk_scroll",
+"name": "Scroll",
+"category": "Graduation"
+},
+{
+"id": "stk_student",
+"name": "Student",
+"category": "Graduation"
+},
+{
+"id": "stk_hundred_points",
+"name": "Hundred Points",
+"category": "Graduation"
+},
+{
+"id": "stk_pencil",
+"name": "Pencil",
+"category": "Graduation"
+},
+{
+"id": "stk_open_book",
+"name": "Open Book",
+"category": "Graduation"
+},
+{
+"id": "stk_teacher",
+"name": "Teacher",
+"category": "Graduation"
+},
+{
+"id": "stk_sports_medal",
+"name": "Sports Medal",
+"category": "Graduation"
+},
+{
+"id": "stk_people_hugging",
+"name": "People Hugging",
+"category": "Friendship"
+},
+{
+"id": "stk_handshake",
+"name": "Handshake",
+"category": "Friendship"
+},
+{
+"id": "stk_raising_hands",
+"name": "Raising Hands",
+"category": "Friendship"
+},
+{
+"id": "stk_clapping_hands",
+"name": "Clapping Hands",
+"category": "Friendship"
+},
+{
+"id": "stk_folded_hands",
+"name": "Folded Hands",
+"category": "Friendship"
+},
+{
+"id": "stk_busts_in_silhouette",
+"name": "Busts In Silhouette",
+"category": "Friendship"
+},
+{
+"id": "stk_victory_hand",
+"name": "Victory Hand",
+"category": "Friendship"
+},
+{
+"id": "stk_thumbs_up",
+"name": "Thumbs Up",
+"category": "Friendship"
+},
+{
+"id": "stk_teddy_bear",
+"name": "Teddy Bear",
+"category": "Friendship"
+},
+{
+"id": "stk_waving_hand",
+"name": "Waving Hand",
+"category": "Friendship"
+},
+{
+"id": "stk_call_me_hand",
+"name": "Call Me Hand",
+"category": "Friendship"
+},
+{
+"id": "stk_pizza",
+"name": "Pizza",
+"category": "Food"
+},
+{
+"id": "stk_hamburger",
+"name": "Hamburger",
+"category": "Food"
+},
+{
+"id": "stk_sushi",
+"name": "Sushi",
+"category": "Food"
+},
+{
+"id": "stk_doughnut",
+"name": "Doughnut",
+"category": "Food"
+},
+{
+"id": "stk_ice_cream",
+"name": "Ice Cream",
+"category": "Food"
+},
+{
+"id": "stk_strawberry",
+"name": "Strawberry",
+"category": "Food"
+},
+{
+"id": "stk_avocado",
+"name": "Avocado",
+"category": "Food"
+},
+{
+"id": "stk_watermelon",
+"name": "Watermelon",
+"category": "Food"
+},
+{
+"id": "stk_french_fries",
+"name": "French Fries",
+"category": "Food"
+},
+{
+"id": "stk_taco",
+"name": "Taco",
+"category": "Food"
+},
+{
+"id": "stk_pancakes",
+"name": "Pancakes",
+"category": "Food"
+},
+{
+"id": "stk_bubble_tea",
+"name": "Bubble Tea",
+"category": "Food"
+},
+{
+"id": "stk_hot_beverage",
+"name": "Hot Beverage",
+"category": "Food"
+},
+{
+"id": "stk_bicycle",
+"name": "Bicycle",
+"category": "Lifestyle"
+},
+{
+"id": "stk_guitar",
+"name": "Guitar",
+"category": "Lifestyle"
+},
+{
+"id": "stk_soccer_ball",
+"name": "Soccer Ball",
+"category": "Lifestyle"
+},
+{
+"id": "stk_laptop",
+"name": "Laptop",
+"category": "Lifestyle"
+},
+{
+"id": "stk_artist_palette",
+"name": "Artist Palette",
+"category": "Lifestyle"
+},
+{
+"id": "stk_microphone",
+"name": "Microphone",
+"category": "Lifestyle"
+},
+{
+"id": "stk_video_game",
+"name": "Video Game",
+"category": "Lifestyle"
+},
+{
+"id": "stk_person_in_lotus_position",
+"name": "Person In Lotus Position",
+"category": "Lifestyle"
+},
+{
+"id": "stk_skateboard",
+"name": "Skateboard",
+"category": "Lifestyle"
+},
+{
+"id": "stk_house_with_garden",
+"name": "House With Garden",
+"category": "Lifestyle"
+},
+{
+"id": "stk_light_bulb",
+"name": "Light Bulb",
+"category": "Lifestyle"
+},
+{
+"id": "stk_popcorn",
+"name": "Popcorn",
+"category": "Lifestyle"
+}
+]
