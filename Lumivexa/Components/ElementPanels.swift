@@ -32,6 +32,7 @@ struct TextPanel: View {
     var onEnd: () -> Void
     @State private var tab = 0
     @FocusState private var typing: Bool
+    private var animation: Binding<ElementAnimation> { Binding(get: { element.animation }, set: { element.animation = $0 }) }
     private var style: Binding<TextStyle> { Binding(get: { element.text ?? TextStyle() }, set: { element.text = $0; element.h = TextRenderer.unitHeight(element, canvas: canvas) }) }
 
     var body: some View {
@@ -82,7 +83,7 @@ struct TextPanel: View {
                 EditSlider(title: String(localized: "Opacity"), value: $element.opacity.scaled(by: 100), defaultValue: 100, onEnd: onEnd)
                 EditSlider(title: String(localized: "Rotation"), value: $element.rotation, range: -180...180, onEnd: onEnd)
             }.padding(.horizontal)
-        default: AnimationPicker(animation: $element.animation, onEnd: onEnd)
+        default: AnimationPicker(animation: animation, onEnd: onEnd)
         }
     }
     private func toggle(_ s: String, _ l: LocalizedStringKey, _ b: Binding<Bool>) -> some View { icon(s, l, b.wrappedValue) { b.wrappedValue.toggle(); onEnd() } }
@@ -98,6 +99,7 @@ struct AnimationPicker: View {
 
 struct StickerPanel: View {
     @Binding var element: CanvasElement; var animated = false; var allowFace = true; var onEnd: () -> Void
+    private var animation: Binding<ElementAnimation> { Binding(get: { element.animation }, set: { element.animation = $0 }) }
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
@@ -108,7 +110,7 @@ struct StickerPanel: View {
                     if element.faceAnchor != nil { Text("The sticker follows the first face in the picture.").font(.footnote).foregroundStyle(.secondary) }
                 }
             }.padding(.horizontal)
-            if animated { AnimationPicker(animation: $element.animation, onEnd: onEnd).padding(.top, 8) }
+            if animated { AnimationPicker(animation: animation, onEnd: onEnd).padding(.top, 8) }
         }.frame(height: 190).padding(.top, 10)
     }
 }

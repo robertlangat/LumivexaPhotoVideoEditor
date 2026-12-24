@@ -91,10 +91,12 @@ struct ElementCanvas: View {
             if isLocked(e) {
                 if let onSwap, let target = elements.last(where: { $0.kind == .photo && $0.id != e.id && hit($0, d.location) }), !hit(s, d.location) { _ = onSwap; swapTarget = target.id } else {
                     swapTarget = nil
-                    change(e.id) { $0.panX = min(max(s.panX + d.translation.width / max(frame(s).width, 1) * 2, -1), 1); $0.panY = min(max(s.panY + d.translation.height / max(frame(s).height, 1) * 2, -1), 1) }
+                    let f = frame(s), px: Double = s.panX + Double(d.translation.width / max(f.width, 1)) * 2, py: Double = s.panY + Double(d.translation.height / max(f.height, 1)) * 2
+                    change(e.id) { $0.panX = min(max(px, -1), 1); $0.panY = min(max(py, -1), 1) }
                 }
             } else {
-                change(e.id) { $0.x = snap(s.x + d.translation.width / size.width); $0.y = snap(s.y + d.translation.height / size.height) }
+                let nx: Double = s.x + Double(d.translation.width / size.width), ny: Double = s.y + Double(d.translation.height / size.height)
+                change(e.id) { $0.x = snap(nx); $0.y = snap(ny) }
             }
         }.onEnded { _ in if let t = swapTarget { if let s = start { change(e.id) { $0.panX = s.panX; $0.panY = s.panY } }; onSwap?(e.id, t); swapTarget = nil }; end() }
         let pinch = MagnifyGesture().onChanged { g in let s = begin(e); change(e.id) { isLocked(e) ? ($0.zoom = min(max(s.zoom * g.magnification, 1), 5)) : scale(&$0, s, g.magnification) } }.onEnded { _ in end() }
@@ -119,14 +121,18 @@ struct ElementCanvas: View {
                 handle("xmark", "Delete", -1, -1, f) { elements.removeAll { $0.id == e.id }; selection = nil; onCommit() }
                 handle("plus.square.on.square", "Duplicate", 1, -1, f) { var n = e; n.id = UUID(); n.x += 0.05; n.y += 0.05; elements.append(n); selection = n.id; onCommit() }
                 handle("arrow.left.and.right.righttriangle.left.righttriangle.right", "Flip", -1, 1, f) { change(e.id) { $0.flipped.toggle() }; onCommit() }
-                Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 11, weight: .bold)).foregroundStyle(.white).frame(width: 28, height: 28).background(Theme.brand, in: Circle()).padding(8).contentShape(Circle())
-                    .offset(x: f.width / 2 + 6, y: f.height / 2 + 6)
-                    .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .named("canvas")).onChanged { d in
-                        let s = begin(e), a = CGPoint(x: d.startLocation.x - c.x, y: d.startLocation.y - c.y), b = CGPoint(x: d.location.x - c.x, y: d.location.y - c.y)
-                        change(e.id) { scale(&$0, s, b.length / max(a.length, 1)); $0.rotation = snapAngle(s.rotation + (atan2(b.y, b.x) - atan2(a.y, a.x)) * 180 / .pi) }
-                    }.onEnded { _ in end() }).accessibilityLabel("Resize and rotate")
+                resizeHandle(e, f, c)
             }
         }.rotationEffect(.degrees(e.rotation)).position(c)
+    }
+    private func resizeHandle(_ e: CanvasElement, _ f: CGSize, _ c: CGPoint) -> some View {
+        let drag = DragGesture(minimumDistance: 1, coordinateSpace: .named("canvas")).onChanged { d in resize(e, from: d.startLocation - c, to: d.location - c) }.onEnded { _ in end() }
+        return Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 11, weight: .bold)).foregroundStyle(.white).frame(width: 28, height: 28).background(Theme.brand, in: Circle()).padding(8).contentShape(Circle())
+            .offset(x: f.width / 2 + 6, y: f.height / 2 + 6).gesture(drag).accessibilityLabel("Resize and rotate")
+    }
+    private func resize(_ e: CanvasElement, from a: CGPoint, to b: CGPoint) {
+        let s = begin(e), k: CGFloat = b.length / max(a.length, 1), turn: Double = Double(atan2(b.y, b.x) - atan2(a.y, a.x)) * 180 / .pi
+        change(e.id) { scale(&$0, s, k); $0.rotation = snapAngle(s.rotation + turn) }
     }
     private func handle(_ symbol: String, _ label: LocalizedStringKey, _ sx: CGFloat, _ sy: CGFloat, _ f: CGSize, _ action: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); action() } label: { Image(systemName: symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(.black).frame(width: 28, height: 28).background(.white, in: Circle()).shadow(radius: 2).padding(8) }

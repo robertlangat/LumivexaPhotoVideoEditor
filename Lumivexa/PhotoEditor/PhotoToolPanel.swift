@@ -294,15 +294,26 @@ struct CurveEditor: View {
     @State private var active: Int?
     var body: some View {
         GeometryReader { g in
-            let s = g.size
             ZStack {
                 RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.06))
-                Path { p in for i in 1..<4 { let t = CGFloat(i) / 4; p.move(to: CGPoint(x: t * s.width, y: 0)); p.addLine(to: CGPoint(x: t * s.width, y: s.height)); p.move(to: CGPoint(x: 0, y: t * s.height)); p.addLine(to: CGPoint(x: s.width, y: t * s.height)) } }.stroke(Color.primary.opacity(0.12), lineWidth: 0.6)
-                Path { p in for i in 0...60 { let x = Double(i) / 60, pt = CGPoint(x: x * s.width, y: (1 - ColourMath.curve(points, x)) * s.height); i == 0 ? p.move(to: pt) : p.addLine(to: pt) } }.stroke(colour, style: .init(lineWidth: 2.5, lineCap: .round))
-                ForEach(0..<5, id: \.self) { i in Circle().fill(.white).frame(width: 16, height: 16).overlay(Circle().strokeBorder(Theme.purple, lineWidth: active == i ? 4 : 2)).position(x: Double(i) / 4 * s.width, y: (1 - points[i]) * s.height).accessibilityElement().accessibilityLabel("Curve point \(i + 1)").accessibilityValue("\(Int(points[i] * 100))").accessibilityAdjustableAction { points[i] = min(max(points[i] + ($0 == .increment ? 0.05 : -0.05), 0), 1); onEnd() } }
-            }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { d in
-                let i = active ?? min(max(Int((d.startLocation.x / s.width * 4).rounded()), 0), 4); active = i; points[i] = min(max(1 - d.location.y / s.height, 0), 1)
-            }.onEnded { _ in active = nil; onEnd() })
+                grid(g.size).stroke(Color.primary.opacity(0.12), lineWidth: 0.6)
+                line(g.size).stroke(colour, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                ForEach(0..<5, id: \.self) { i in knob(i, g.size) }
+            }.contentShape(Rectangle()).gesture(drag(g.size))
         }
+    }
+    private func grid(_ s: CGSize) -> Path { Path { p in for i in 1..<4 { let t = CGFloat(i) / 4; p.move(to: CGPoint(x: t * s.width, y: 0)); p.addLine(to: CGPoint(x: t * s.width, y: s.height)); p.move(to: CGPoint(x: 0, y: t * s.height)); p.addLine(to: CGPoint(x: s.width, y: t * s.height)) } } }
+    private func line(_ s: CGSize) -> Path { Path { p in p.addLines((0...60).map { i in let x = Double(i) / 60; return CGPoint(x: CGFloat(x) * s.width, y: CGFloat(1 - ColourMath.curve(points, x)) * s.height) }) } }
+    private func knob(_ i: Int, _ s: CGSize) -> some View {
+        Circle().fill(.white).frame(width: 16, height: 16).overlay(Circle().strokeBorder(Theme.purple, lineWidth: active == i ? 4 : 2))
+            .position(x: CGFloat(i) / 4 * s.width, y: CGFloat(1 - points[i]) * s.height)
+            .accessibilityElement().accessibilityLabel("Curve point \(i + 1)").accessibilityValue("\(Int(points[i] * 100))")
+            .accessibilityAdjustableAction { d in points[i] = min(max(points[i] + (d == .increment ? 0.05 : -0.05), 0), 1); onEnd() }
+    }
+    private func drag(_ s: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 0).onChanged { d in
+            let near = min(max(Int((d.startLocation.x / s.width * 4).rounded()), 0), 4), i = active ?? near
+            active = i; points[i] = min(max(1 - Double(d.location.y / s.height), 0), 1)
+        }.onEnded { _ in active = nil; onEnd() }
     }
 }

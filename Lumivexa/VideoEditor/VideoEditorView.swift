@@ -134,33 +134,60 @@ struct VideoEditorView: View {
     @State private var adjust = AdjustmentKind.exposure
     @ViewBuilder private func toolPanel(_ t: Tool) -> some View {
         switch t {
-        case .transition:
+        case .transition: transitionPanel
+        case .speed: speedPanel
+        case .volume: volumePanel
+        case .filters: filtersPanel
+        case .adjust: adjustPanel
+        case .beauty: beautyPanel
+        case .makeup: makeupPanel
+        case .effects: effectsPanel
+        case .crop: cropPanel
+        case .background: backgroundPanel
+        case .canvas: canvasPanel
+        case .fades: fadesPanel
+        case .audio: audioPanel
+        }
+    }
+    @ViewBuilder private var transitionPanel: some View {
             VStack(spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 4) { ForEach(TransitionKind.allCases) { k in ToolButton(title: k.title, symbol: k.symbol, active: model.clip?.transition.kind == k) { model.editClip { $0.transition.kind = k }; model.commit(); if let c = model.clip, let s = model.state.segments.first(where: { model.state.clips[$0.index].id == c.id }) { model.seek(s.end - s.overlap - 0.4) } } } }.padding(.horizontal, 10) }
                 EditSlider(title: String(localized: "Length"), value: clipValue(\.transition.duration, 0.6), range: 0.2...2, defaultValue: 0.6, format: { String(format: "%.1f s", $0) }, onEnd: model.commit).padding(.horizontal)
                 if model.clip?.id == model.state.clips.last?.id { Text("This is the last clip. Transitions play into the next clip.").font(.caption).foregroundStyle(.secondary) }
             }
-        case .speed:
+    }
+    @ViewBuilder private var speedPanel: some View {
             VStack(spacing: 10) {
                 // Log scale: half and double speed sit the same distance from normal.
                 EditSlider(title: String(localized: "Speed"), value: Binding(get: { log2(model.clip?.speed ?? 1) }, set: { v in model.editClip { $0.speed = min(max((pow(2, v) * 20).rounded() / 20, 0.25), 4) } }), range: -2...2, format: { String(format: "%.2f×", pow(2, $0)) }, onEnd: model.commit).padding(.horizontal)
                 HStack { ForEach([0.25, 0.5, 1, 1.5, 2, 4], id: \.self) { s in Chip(title: "\(s.formatted())×", active: model.clip?.speed == s) { model.editClip { $0.speed = s }; model.commit() } } }
             }
-        case .volume: VStack { EditSlider(title: String(localized: "Volume"), value: clipValue(\.volume, 1).scaled(by: 100), defaultValue: 100, onEnd: model.commit); Toggle("Mute this clip", isOn: Binding(get: { model.clip?.volume == 0 }, set: { v in model.editClip { $0.volume = v ? 0 : 1 }; model.commit() })); if model.clip?.hasAudio == false { Text("This clip has no sound.").font(.caption).foregroundStyle(.secondary) } }.padding(.horizontal)
-        case .filters: FilterPicker(filterID: clipValue(\.filterID, nil), intensity: clipValue(\.filterIntensity, 100), onEnd: model.commit); Button("Apply to all clips") { if let c = model.clip { model.edit { s in for i in s.clips.indices { s.clips[i].filterID = c.filterID; s.clips[i].filterIntensity = c.filterIntensity } }; Haptics.success() } }.font(.subheadline.weight(.semibold))
-        case .adjust:
+    }
+    @ViewBuilder private var volumePanel: some View {
+        VStack { EditSlider(title: String(localized: "Volume"), value: clipValue(\.volume, 1).scaled(by: 100), defaultValue: 100, onEnd: model.commit); Toggle("Mute this clip", isOn: Binding(get: { model.clip?.volume == 0 }, set: { v in model.editClip { $0.volume = v ? 0 : 1 }; model.commit() })); if model.clip?.hasAudio == false { Text("This clip has no sound.").font(.caption).foregroundStyle(.secondary) } }.padding(.horizontal)
+    }
+    @ViewBuilder private var filtersPanel: some View {
+        FilterPicker(filterID: clipValue(\.filterID, nil), intensity: clipValue(\.filterIntensity, 100), onEnd: model.commit); Button("Apply to all clips") { if let c = model.clip { model.edit { s in for i in s.clips.indices { s.clips[i].filterID = c.filterID; s.clips[i].filterIntensity = c.filterIntensity } }; Haptics.success() } }.font(.subheadline.weight(.semibold))
+    }
+    @ViewBuilder private var adjustPanel: some View {
             VStack(spacing: 10) {
                 EditSlider(title: adjust.title, value: Binding(get: { model.clip?.adjustments[adjust.rawValue] ?? 0 }, set: { v in model.editClip { $0.adjustments[adjust.rawValue] = v == 0 ? nil : v } }), range: adjust.range, onEnd: model.commit).padding(.horizontal)
                 ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 4) { ForEach(AdjustmentKind.allCases) { k in ToolButton(title: k.title, symbol: k.symbol, active: adjust == k, marked: model.clip?.adjustments[k.rawValue] != nil) { adjust = k } } }.padding(.horizontal, 10) }
             }
-        case .beauty: LookBeautyPanel(values: clipValue(\.beauty, [:]), onEnd: model.commit)
-        case .makeup: LookMakeupPanel(layers: clipValue(\.makeup, [:]), onEnd: model.commit)
-        case .effects:
+    }
+    @ViewBuilder private var beautyPanel: some View {
+        LookBeautyPanel(values: clipValue(\.beauty, [:]), onEnd: model.commit)
+    }
+    @ViewBuilder private var makeupPanel: some View {
+        LookMakeupPanel(layers: clipValue(\.makeup, [:]), onEnd: model.commit)
+    }
+    @ViewBuilder private var effectsPanel: some View {
             VStack(spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(CreativeEffect.allCases) { e in let on = model.clip?.effects[e.rawValue] != nil; Chip(title: e.title, active: on) { model.editClip { $0.effects[e.rawValue] = on ? nil : EffectLayer() }; model.commit() } } }.padding(.horizontal) }
                 ForEach(CreativeEffect.allCases.filter { model.clip?.effects[$0.rawValue] != nil }) { e in EditSlider(title: e.title, value: Binding(get: { (model.clip?.effects[e.rawValue]?.intensity ?? 0) * 100 }, set: { v in model.editClip { $0.effects[e.rawValue] = EffectLayer(intensity: v / 100) } }), defaultValue: 70, onEnd: model.commit).padding(.horizontal) }
             }
-        case .crop:
+    }
+    @ViewBuilder private var cropPanel: some View {
             VStack(spacing: 12) {
                 ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(PhotoToolPanel.aspects, id: \.0) { a in Chip(title: a.1 == nil ? String(localized: "Full") : a.0) { model.editClip { c in let turned = c.geometry.quarterTurns % 2 != 0, now = turned ? c.height / c.width : c.width / c.height; c.geometry.crop = a.1.map { SmartCrop.rect(around: CGRect(x: 0, y: 0, width: 1, height: 1), imageAspect: now, aspect: $0) } ?? .full }; model.commit() } } }.padding(.horizontal) }
                 HStack(spacing: 4) {
@@ -175,15 +202,21 @@ struct VideoEditorView: View {
                     EditSlider(title: String(localized: "Straighten"), value: clipValue(\.geometry.straighten, 0), range: -45...45, format: { String(format: "%.1f°", $0) }, onEnd: model.commit)
                 }.padding(.horizontal)
             }
-        case .background: VStack { EditSlider(title: String(localized: "Background blur"), value: clipValue(\.backgroundBlur, 0), onEnd: model.commit); Text("Keeps people sharp and blurs what's behind them.").font(.caption).foregroundStyle(.secondary) }.padding(.horizontal)
-        case .canvas:
+    }
+    @ViewBuilder private var backgroundPanel: some View {
+        VStack { EditSlider(title: String(localized: "Background blur"), value: clipValue(\.backgroundBlur, 0), onEnd: model.commit); Text("Keeps people sharp and blurs what's behind them.").font(.caption).foregroundStyle(.secondary) }.padding(.horizontal)
+    }
+    @ViewBuilder private var canvasPanel: some View {
             VStack(spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach([("Original", nil as Double?), ("9:16", 9 / 16), ("4:5", 0.8), ("1:1", 1), ("3:4", 0.75), ("4:3", 4 / 3), ("16:9", 16 / 9), ("21:9", 21 / 9)], id: \.0) { a in Chip(title: a.0, active: model.state.aspect == a.1) { model.edit { $0.aspect = a.1 } } } }.padding(.horizontal) }
                 Toggle("Fill the frame", isOn: Binding(get: { model.state.fill }, set: { v in model.edit { $0.fill = v } })).padding(.horizontal)
                 if !model.state.fill { Toggle("Blurred background", isOn: Binding(get: { model.state.canvasBlur }, set: { v in model.edit { $0.canvasBlur = v } })).padding(.horizontal); if !model.state.canvasBlur { ColourRow(hex: $model.state.canvasColour, onPick: model.commit) } }
             }
-        case .fades: VStack { EditSlider(title: String(localized: "Fade in"), value: $model.state.fadeIn, range: 0...3, format: { String(format: "%.1f s", $0) }, onEnd: model.commit); EditSlider(title: String(localized: "Fade out"), value: $model.state.fadeOut, range: 0...3, format: { String(format: "%.1f s", $0) }, onEnd: model.commit) }.padding(.horizontal)
-        case .audio:
+    }
+    @ViewBuilder private var fadesPanel: some View {
+        VStack { EditSlider(title: String(localized: "Fade in"), value: $model.state.fadeIn, range: 0...3, format: { String(format: "%.1f s", $0) }, onEnd: model.commit); EditSlider(title: String(localized: "Fade out"), value: $model.state.fadeOut, range: 0...3, format: { String(format: "%.1f s", $0) }, onEnd: model.commit) }.padding(.horizontal)
+    }
+    @ViewBuilder private var audioPanel: some View {
             if case .audio(let id) = model.selection, let i = model.state.audio.firstIndex(where: { $0.id == id }) {
                 let a = Binding<AudioItem>(get: { model.state.audio.first { $0.id == id } ?? model.state.audio[0] }, set: { v in if let j = model.state.audio.firstIndex(where: { $0.id == id }) { model.state.audio[j] = v } })
                 VStack {
@@ -194,7 +227,6 @@ struct VideoEditorView: View {
                     EditSlider(title: String(localized: "Fade out"), value: a.fadeOut, range: 0...5, format: { String(format: "%.1f s", $0) }, onEnd: model.commit)
                 }.padding(.horizontal)
             }
-        }
     }
     private func cropPosition(_ x: Bool) -> Double { guard let c = model.clip?.geometry.crop else { return 50 }; let room = 1 - (x ? c.w : c.h); return room < 0.001 ? 50 : (x ? c.x : c.y) / room * 100 }
 

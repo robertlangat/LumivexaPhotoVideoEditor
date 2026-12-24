@@ -109,7 +109,8 @@ enum ColourMath {
         if f.reds != 0 || f.greens != 0 || f.blues != 0 {
             var h = toHSL(c); let deg = h.x * 360
             func near(_ centre: Double, _ width: Double) -> Double { var d = abs(deg - centre); d = min(d, 360 - d); return max(0, 1 - d / width) }
-            h.x += (near(15, 45) * f.reds + near(110, 60) * f.greens + near(215, 60) * f.blues) / 360 * min(h.y * 3, 1)
+            let nudge: Double = near(15, 45) * f.reds + near(110, 60) * f.greens + near(215, 60) * f.blues, strength: Double = min(h.y * 3, 1)
+            h.x += nudge / 360 * strength
             c = fromHSL(h)
         }
         c = contrast(c, f.contrast)
@@ -126,15 +127,17 @@ enum ColourMath {
 
     static let bandCentres: [Double] = [0, 30, 60, 120, 180, 220, 270, 315]
 
-    static func grade(_ rgb: SIMD3<Double>, _ p: GradeParameters) -> SIMD3<Double> {
-        var c = rgb * p.gain * pow(2, p.exposure * 1.5)
+    static func grade(_ input: SIMD3<Double>, _ p: GradeParameters) -> SIMD3<Double> {
+        let gain: Double = pow(2, p.exposure * 1.5)
+        var c: SIMD3<Double> = input * p.gain
+        c = c * gain
         c = clamp(warm(c, p.temperature, p.tint))
         if p.brightness != 0 { let g = pow(2, -p.brightness * 0.9); c = SIMD3(pow(c.x, g), pow(c.y, g), pow(c.z, g)) }
         c = contrast(c, p.contrast)
         var y: Double = luma(c)
         if p.shadows != 0 { let q: Double = 1 - y, v: Double = p.shadows * 0.64 * y.squareRoot() * q * q * q; c += grey(v) }
         if p.highlights != 0 { let v: Double = p.highlights * 0.3 * pow(y, 2.2) * (1 - y * 0.55); c += grey(v) }
-        if p.blackPoint != 0 { let b: Double = p.blackPoint * 0.18; c = b > 0 ? (c - grey(b)) * (1 / (1 - b)) : c * (1 + b) - grey(b) }
+        if p.blackPoint != 0 { let b: Double = p.blackPoint * 0.18; if b > 0 { let k: Double = 1 / (1 - b); c = (c - grey(b)) * k } else { let k: Double = 1 + b; c = c * k - grey(b) } }
         c = clamp(c)
         if p.saturation != 0 { c = saturate(c, p.saturation) }
         if p.vibrance != 0 {
@@ -149,9 +152,10 @@ enum ColourMath {
                 let prev = bandCentres[(i + 7) % 8], next = bandCentres[(i + 1) % 8], centre = bandCentres[i]
                 var d = deg - centre; if d > 180 { d -= 360 }; if d < -180 { d += 360 }
                 let width = d < 0 ? (centre - prev + 360).truncatingRemainder(dividingBy: 360) : (next - centre + 360).truncatingRemainder(dividingBy: 360)
-                let w = max(0, 1 - abs(d) / width); shift += band * (w * w * (3 - 2 * w) * gate)
+                let w: Double = max(0, 1 - abs(d) / width), amount: Double = w * w * (3 - 2 * w) * gate; shift += band * amount
             }
-            h.x += shift.x * 30 / 360; h.y *= 1 + shift.y; h.z += shift.z * 0.25 * h.z.squareRoot()
+            let hue: Double = shift.x * 30 / 360, light: Double = shift.z * 0.25 * h.z.squareRoot()
+            h.x += hue; h.y *= 1 + shift.y; h.z += light
             c = fromHSL(h)
         }
         if p.balance.count == 3 {

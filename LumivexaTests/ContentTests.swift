@@ -1,5 +1,6 @@
 import XCTest
 import CoreImage
+import simd
 @testable import Lumivexa
 
 /// The libraries the app promises: enough of everything, all of it real, none of it locked.
@@ -10,11 +11,15 @@ final class ContentTests: XCTestCase {
     }
     func testEveryFilterLooksDifferentFromEveryOther() {
         // Compare what each look does to a spread of colours, plus its texture settings.
-        let probes: [SIMD3<Double>] = [0.05, 0.25, 0.5, 0.75, 0.95].flatMap { v in [SIMD3(v, v, v), SIMD3(v, v * 0.7, v * 0.5), SIMD3(v * 0.4, v * 0.6, v), SIMD3(v * 0.5, v, v * 0.4)] }
-        let prints = FilterLibrary.shared.all.map { f in (f.name, probes.map { ColourMath.apply(f, to: $0) }, [f.grain, f.vignette, f.glow]) }
-        for i in prints.indices { for j in (i + 1)..<prints.count {
-            let d = zip(prints[i].1, prints[j].1).map { simd_length($0 - $1) }.reduce(0, +) / Double(probes.count) + zip(prints[i].2, prints[j].2).map { abs($0 - $1) }.reduce(0, +) * 0.1
-            XCTAssertGreaterThan(d, 0.012, "\(prints[i].0) and \(prints[j].0) are nearly the same")
+        var probes: [SIMD3<Double>] = []
+        for v in [0.05, 0.25, 0.5, 0.75, 0.95] { probes.append(SIMD3(v, v, v)); probes.append(SIMD3(v, v * 0.7, v * 0.5)); probes.append(SIMD3(v * 0.4, v * 0.6, v)); probes.append(SIMD3(v * 0.5, v, v * 0.4)) }
+        let all = FilterLibrary.shared.all, results: [[SIMD3<Double>]] = all.map { f in probes.map { ColourMath.apply(f, to: $0) } }
+        for i in all.indices { for j in (i + 1)..<all.count {
+            var d = 0.0
+            for k in probes.indices { d += simd_length(results[i][k] - results[j][k]) }
+            d /= Double(probes.count)
+            let texture: Double = abs(all[i].grain - all[j].grain) + abs(all[i].vignette - all[j].vignette) + abs(all[i].glow - all[j].glow)
+            XCTAssertGreaterThan(d + texture * 0.1, 0.012, "\(all[i].name) and \(all[j].name) are nearly the same")
         } }
     }
     func testFilterIntensity() {
