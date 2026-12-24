@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key><string>Lumivexa</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleLocalizations</key><array><string>en</string></array>
+	<key>LSApplicationCategoryType</key><string>public.app-category.photography</string>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key><string>LaunchBackground</string>
+		<key>UIImageName</key><string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key><true/>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array><string>UIInterfaceOrientationPortrait</string></array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string><string>metal</string></array>
+	<key>NSCameraUsageDescription</key><string>Lumivexa needs camera access to capture photos and record videos.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Lumivexa needs microphone access to record video sound and voice-overs.</string>
+	<key>NSPhotoLibraryUsageDescription</key><string>Lumivexa needs photo library access to select photos and videos for editing.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key><string>Lumivexa needs permission to save your edited photos and videos to your photo library.</string>
+	<key>NSUserTrackingUsageDescription</key><string>Allowing tracking helps keep Lumivexa free by showing more relevant ads. Every feature works the same either way.</string>
+	<key>GADApplicationIdentifier</key><string>$(ADMOB_APP_ID)</string>
+	<key>LumivexaAdsEnabled</key><string>$(ADS_ENABLED)</string>
+	<key>LumivexaBannerID</key><string>$(ADMOB_BANNER_ID)</string>
+	<key>LumivexaInterstitialID</key><string>$(ADMOB_INTERSTITIAL_ID)</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
+	</array>
+</dict>
+</plist>

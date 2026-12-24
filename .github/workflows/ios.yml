@@ -1,0 +1,56 @@
+name: iOS build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -E "iPhone|iPad|--" | head -40
+      - name: Pick simulators
+        run: |
+          python3 scripts/pick_simulator.py >> "$GITHUB_ENV"
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Lumivexa.xcodeproj -scheme Lumivexa \
+            -destination "id=$IPHONE_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee build.log | grep -E "error:|warning: unre|\*\* " | sort -u | head -120
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
+            -only-testing:LumivexaTests -destination "id=$IPHONE_ID" -derivedDataPath build \
+            -resultBundlePath unit.xcresult 2>&1 \
+            | tee unit.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* |METRIC" | head -300
+      - name: UI tests
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
+            -only-testing:LumivexaUITests -destination "id=$IPHONE_ID" -derivedDataPath build \
+            -resultBundlePath ui.xcresult 2>&1 \
+            | tee ui.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* " | head -200
+      - name: Export screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          xcrun xcresulttool export attachments --path ui.xcresult --output-path shots || true
+          ls shots | head -60 || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: results
+          path: |
+            *.log
+            shots

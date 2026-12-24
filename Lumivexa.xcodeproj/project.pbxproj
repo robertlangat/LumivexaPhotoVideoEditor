@@ -1,0 +1,96 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000B01 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000B02 /* GoogleMobileAds */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000C01 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A10000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A10000000000000000000101; remoteInfo = Lumivexa; };
+		A10000000000000000000C02 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A10000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A10000000000000000000101; remoteInfo = Lumivexa; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000201 /* Lumivexa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lumivexa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000202 /* LumivexaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LumivexaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000203 /* LumivexaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LumivexaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A10000000000000000000301 /* Lumivexa */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Lumivexa; sourceTree = "<group>"; };
+		A10000000000000000000302 /* LumivexaTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = LumivexaTests; sourceTree = "<group>"; };
+		A10000000000000000000303 /* LumivexaUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = LumivexaUITests; sourceTree = "<group>"; };
+		A10000000000000000000304 /* Config */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Config; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000401 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000B01 /* GoogleMobileAds in Frameworks */, ); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000402 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000403 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000501 = {isa = PBXGroup; children = (A10000000000000000000301 /* Lumivexa */, A10000000000000000000304 /* Config */, A10000000000000000000302 /* LumivexaTests */, A10000000000000000000303 /* LumivexaUITests */, A10000000000000000000502 /* Products */, ); sourceTree = "<group>"; };
+		A10000000000000000000502 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000201 /* Lumivexa.app */, A10000000000000000000202 /* LumivexaTests.xctest */, A10000000000000000000203 /* LumivexaUITests.xctest */, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000101 /* Lumivexa */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000601; buildPhases = (A10000000000000000000701 /* Sources */, A10000000000000000000401 /* Frameworks */, A10000000000000000000711 /* Resources */, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A10000000000000000000301 /* Lumivexa */, ); name = Lumivexa; packageProductDependencies = (A10000000000000000000B02 /* GoogleMobileAds */, ); productName = Lumivexa; productReference = A10000000000000000000201 /* Lumivexa.app */; productType = "com.apple.product-type.application"; };
+		A10000000000000000000102 /* LumivexaTests */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000602; buildPhases = (A10000000000000000000702 /* Sources */, A10000000000000000000402 /* Frameworks */, A10000000000000000000712 /* Resources */, ); buildRules = (); dependencies = (A10000000000000000000C11 /* PBXTargetDependency */, ); fileSystemSynchronizedGroups = (A10000000000000000000302 /* LumivexaTests */, ); name = LumivexaTests; productName = LumivexaTests; productReference = A10000000000000000000202 /* LumivexaTests.xctest */; productType = "com.apple.product-type.bundle.unit-test"; };
+		A10000000000000000000103 /* LumivexaUITests */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000603; buildPhases = (A10000000000000000000703 /* Sources */, A10000000000000000000403 /* Frameworks */, A10000000000000000000713 /* Resources */, ); buildRules = (); dependencies = (A10000000000000000000C12 /* PBXTargetDependency */, ); fileSystemSynchronizedGroups = (A10000000000000000000303 /* LumivexaUITests */, ); name = LumivexaUITests; productName = LumivexaUITests; productReference = A10000000000000000000203 /* LumivexaUITests.xctest */; productType = "com.apple.product-type.bundle.ui-testing"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = {A10000000000000000000101 = {CreatedOnToolsVersion = 16.0; }; A10000000000000000000102 = {CreatedOnToolsVersion = 16.0; TestTargetID = A10000000000000000000101; }; A10000000000000000000103 = {CreatedOnToolsVersion = 16.0; TestTargetID = A10000000000000000000101; }; }; }; buildConfigurationList = A10000000000000000000600; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = A10000000000000000000501; minimizedProjectReferenceProxies = 1; packageReferences = (A10000000000000000000B03 /* XCRemoteSwiftPackageReference */, ); preferredProjectObjectVersion = 77; productRefGroup = A10000000000000000000502 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000101 /* Lumivexa */, A10000000000000000000102 /* LumivexaTests */, A10000000000000000000103 /* LumivexaUITests */, ); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000711 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000712 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000713 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000701 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000702 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000703 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000C11 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000101 /* Lumivexa */; targetProxy = A10000000000000000000C01 /* PBXContainerItemProxy */; };
+		A10000000000000000000C12 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000101 /* Lumivexa */; targetProxy = A10000000000000000000C02 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000801 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_STRICT_OBJC_MSGSEND = YES; ENABLE_TESTABILITY = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_OPTIMIZATION_LEVEL = 0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A10000000000000000000802 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_NS_ASSERTIONS = NO; ENABLE_STRICT_OBJC_MSGSEND = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_VERSION = 5.0; VALIDATE_PRODUCT = YES; }; name = Release; };
+		A10000000000000000000811 /* Debug */ = {isa = XCBuildConfiguration; baseConfigurationReferenceAnchor = A10000000000000000000304 /* Config */; baseConfigurationReferenceRelativePath = App.xcconfig; buildSettings = {}; name = Debug; };
+		A10000000000000000000812 /* Release */ = {isa = XCBuildConfiguration; baseConfigurationReferenceAnchor = A10000000000000000000304 /* Config */; baseConfigurationReferenceRelativePath = App.xcconfig; buildSettings = {}; name = Release; };
+		A10000000000000000000821 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.lumivexa.photoeditor.tests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lumivexa.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lumivexa"; }; name = Debug; };
+		A10000000000000000000822 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.lumivexa.photoeditor.tests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lumivexa.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lumivexa"; }; name = Release; };
+		A10000000000000000000831 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.lumivexa.photoeditor.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = Lumivexa; }; name = Debug; };
+		A10000000000000000000832 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.lumivexa.photoeditor.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = Lumivexa; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000600 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000801 /* Debug */, A10000000000000000000802 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000601 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000811 /* Debug */, A10000000000000000000812 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000602 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000821 /* Debug */, A10000000000000000000822 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000603 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000831 /* Debug */, A10000000000000000000832 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A10000000000000000000B03 /* XCRemoteSwiftPackageReference */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 12.0.0; }; };
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000000B02 /* GoogleMobileAds */ = {isa = XCSwiftPackageProductDependency; package = A10000000000000000000B03 /* XCRemoteSwiftPackageReference */; productName = GoogleMobileAds; };
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

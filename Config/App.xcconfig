@@ -1,0 +1,32 @@
+// Lumivexa – the one place for identity, version and advertising IDs.
+// Set your own Apple Developer Team ID here (or pick a team in Xcode).
+DEVELOPMENT_TEAM =
+
+PRODUCT_BUNDLE_IDENTIFIER = com.lumivexa.photoeditor
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+// ---- Advertising ---------------------------------------------------------
+// These are Google's public TEST identifiers. Replace before release.
+ADS_ENABLED = YES
+ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
+ADMOB_BANNER_ID = ca-app-pub-3940256099942544/2435281174
+ADMOB_INTERSTITIAL_ID = ca-app-pub-3940256099942544/4411468910
+
+// ---- Build ---------------------------------------------------------------
+PRODUCT_NAME = $(TARGET_NAME)
+INFOPLIST_FILE = Config/Info.plist
+GENERATE_INFOPLIST_FILE = NO
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+CODE_SIGN_STYLE = Automatic
+TARGETED_DEVICE_FAMILY = 1,2
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SUPPORTS_MACCATALYST = NO
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+OTHER_LDFLAGS = $(inherited) -ObjC
+SWIFT_EMIT_LOC_STRINGS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+// Core Image kernels written in Metal
+MTL_COMPILER_FLAGS = -fcikernel
+MTLLINKER_FLAGS = -cikernel
