@@ -206,11 +206,14 @@ struct VideoEditorView: View {
     @ViewBuilder private var backgroundPanel: some View {
         VStack { EditSlider(title: String(localized: "Background blur"), value: clipValue(\.backgroundBlur, 0), onEnd: model.commit); Text("Keeps people sharp and blurs what's behind them.").font(.caption).foregroundStyle(.secondary) }.padding(.horizontal)
     }
+    private static let canvases: [(String, Double?)] = [("Original", nil)] + PhotoToolPanel.aspects.filter { $0.1 != nil }
+    private var fillBinding: Binding<Bool> { Binding(get: { model.state.fill }, set: { v in model.edit { $0.fill = v } }) }
+    private var blurBinding: Binding<Bool> { Binding(get: { model.state.canvasBlur }, set: { v in model.edit { $0.canvasBlur = v } }) }
     @ViewBuilder private var canvasPanel: some View {
             VStack(spacing: 10) {
-                ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach([("Original", nil as Double?), ("9:16", 9 / 16), ("4:5", 0.8), ("1:1", 1), ("3:4", 0.75), ("4:3", 4 / 3), ("16:9", 16 / 9), ("21:9", 21 / 9)], id: \.0) { a in Chip(title: a.0, active: model.state.aspect == a.1) { model.edit { $0.aspect = a.1 } } } }.padding(.horizontal) }
-                Toggle("Fill the frame", isOn: Binding(get: { model.state.fill }, set: { v in model.edit { $0.fill = v } })).padding(.horizontal)
-                if !model.state.fill { Toggle("Blurred background", isOn: Binding(get: { model.state.canvasBlur }, set: { v in model.edit { $0.canvasBlur = v } })).padding(.horizontal); if !model.state.canvasBlur { ColourRow(hex: $model.state.canvasColour, onPick: model.commit) } }
+                ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Self.canvases, id: \.0) { a in Chip(title: a.0, active: model.state.aspect == a.1) { model.edit { $0.aspect = a.1 } } } }.padding(.horizontal) }
+                Toggle("Fill the frame", isOn: fillBinding).padding(.horizontal)
+                if !model.state.fill { Toggle("Blurred background", isOn: blurBinding).padding(.horizontal); if !model.state.canvasBlur { ColourRow(hex: $model.state.canvasColour, onPick: model.commit) } }
             }
     }
     @ViewBuilder private var fadesPanel: some View {
