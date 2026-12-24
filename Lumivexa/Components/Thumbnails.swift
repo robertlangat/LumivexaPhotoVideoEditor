@@ -5,25 +5,30 @@ import CoreImage
 final class ThumbnailCache: @unchecked Sendable {
     static let shared = ThumbnailCache()
     private let cache = NSCache<NSString, UIImage>()
-    private let queue = DispatchQueue(label: "thumbnails", qos: .userInitiated, attributes: .concurrent)
-    private let gate = DispatchSemaphore(value: 3)
+    /// A fixed number of workers. Core Image needs free threads of its own, so waiting jobs must not hold any.
+    private let queue: OperationQueue = { let q = OperationQueue(); q.maxConcurrentOperationCount = 3; q.qualityOfService = .userInitiated; return q }()
+    private final class Flag: @unchecked Sendable { private let lock = NSLock(); private var off = false; var cancelled: Bool { lock.withLock { off } }; func cancel() { lock.withLock { off = true } } }
     init() { cache.countLimit = 500; cache.totalCostLimit = 60_000_000 }
     subscript(_ key: String) -> UIImage? { cache.object(forKey: key as NSString) }
     func image(_ key: String, _ make: @escaping @Sendable () -> UIImage?) async -> UIImage? {
         if let hit = self[key] { return hit }
-        return await withCheckedContinuation { done in
-            queue.async { [self] in
-                gate.wait(); defer { gate.signal() }
-                if let hit = self[key] { done.resume(returning: hit); return }
-                let file = Self.diskURL(key)
-                if let file, let d = try? Data(contentsOf: file), let hit = UIImage(data: d) { cache.setObject(hit, forKey: key as NSString, cost: Int(hit.size.width * hit.size.height * 4)); done.resume(returning: hit); return }
-                let img = autoreleasepool { make() }
-                if let file, let d = img?.jpegData(compressionQuality: 0.85) { try? d.write(to: file) }
-                if let img { cache.setObject(img, forKey: key as NSString, cost: Int(img.size.width * img.size.height * img.scale * img.scale * 4)) }
-                done.resume(returning: img)
+        let flag = Flag()   // scrolled away before its turn: skip the work
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { done in
+                queue.addOperation { [self] in
+                    if flag.cancelled { done.resume(returning: nil); return }
+                    if let hit = self[key] { done.resume(returning: hit); return }
+                    let file = Self.diskURL(key)
+                    if let file, let d = try? Data(contentsOf: file), let hit = UIImage(data: d) { store(hit, key); done.resume(returning: hit); return }
+                    let img = autoreleasepool { make() }
+                    if let img { store(img, key) }
+                    if let file, let d = img?.jpegData(compressionQuality: 0.85) { try? d.write(to: file) }
+                    done.resume(returning: img)
+                }
             }
-        }
+        } onCancel: { flag.cancel() }
     }
+    private func store(_ i: UIImage, _ key: String) { cache.setObject(i, forKey: key as NSString, cost: Int(i.size.width * i.size.height * i.scale * i.scale * 4)) }
     func removeAll() { cache.removeAllObjects(); if let f = Self.folder { try? FileManager.default.removeItem(at: f) } }
 
     /// Previews of bundled content never change within a build, so they are drawn once and kept in Caches.
@@ -45,7 +50,7 @@ struct AsyncThumb: View {
             else { LinearGradient(colors: [Theme.purple.opacity(0.12), Theme.pink.opacity(0.12)], startPoint: .top, endPoint: .bottom) }
         }
         .clipped().contentShape(Rectangle())
-        .task(id: key) { let i = await ThumbnailCache.shared.image(key, make); withAnimation(.easeOut(duration: 0.2)) { image = i } }
+        .task(id: key) { let i = await ThumbnailCache.shared.image(key, make); guard !Task.isCancelled else { return }; withAnimation(.easeOut(duration: 0.2)) { image = i } }
     }
 }
 

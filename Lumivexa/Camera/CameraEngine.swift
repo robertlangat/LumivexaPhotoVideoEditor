@@ -222,10 +222,10 @@ final class CameraEngine: NSObject, @unchecked Sendable {
 
     /// Simulator only: a still picture stands in for the camera so every other step can run.
     private func startSample(front: Bool) {
-        guard let s = Samples.image(front ? "portrait" : "sunset"), let cg = RenderContext.cgImage(s) else { return }
+        guard let s = Samples.image(front ? "portrait" : "sunset"), let cg = RenderContext.cgImage(s.fitted(longSide: 640)) else { return }
         lock.withLock { _front = front }
         let img = CIImage(cgImage: cg), t = DispatchSource.makeTimerSource(queue: frames); sampleTimer?.cancel()
-        t.schedule(deadline: .now(), repeating: 1.0 / 12); t.setEventHandler { [weak self] in self?.process(img, time: CMClockGetTime(CMClockGetHostTimeClock()), buffer: nil) }; t.resume(); sampleTimer = t
+        t.schedule(deadline: .now(), repeating: 1.0 / 4); t.setEventHandler { [weak self] in self?.process(img, time: CMClockGetTime(CMClockGetHostTimeClock()), buffer: nil) }; t.resume(); sampleTimer = t
     }
 }
 

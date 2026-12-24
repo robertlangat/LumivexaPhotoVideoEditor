@@ -1,10 +1,11 @@
 name: iOS build and test
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: write   # publishes simulator screenshots to the `screenshots` branch
+  contents: read
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -18,69 +19,68 @@ jobs:
           swift --version
           find Lumivexa LumivexaTests LumivexaUITests -name '*.swift' -print0 | xargs -0 -n1 swiftc -frontend -parse 2>&1 | grep -E "error:|warning:" | sort -u | tee parse.log | head -150
           ! grep -q "error:" parse.log
-  build-and-test:
+      - name: No purchase code
+        run: "! grep -rnE 'import StoreKit|SKPaymentQueue|Product\\.products|RevenueCat' Lumivexa --include='*.swift'"
+
+  test:
+    name: ${{ matrix.name }}
+    # The Intel pool: Apple-silicon runners were out of capacity when this was written. macos-latest works too.
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    env:
+      SIM: ${{ matrix.device }}
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+        include:
+          - { name: unit, device: IPHONE_ID, only: "-only-testing:LumivexaTests" }
+          - { name: ui-photo, device: IPHONE_ID, only: "-only-testing:LumivexaUITests/LumivexaUITests/test01Onboarding -only-testing:LumivexaUITests/LumivexaUITests/test02HomeAndTabs -only-testing:LumivexaUITests/LumivexaUITests/test03PhotoEditorFilterUndoExport -only-testing:LumivexaUITests/LumivexaUITests/test04EditorTools" }
+          - { name: ui-create, device: IPHONE_ID, only: "-only-testing:LumivexaUITests/LumivexaUITests/test05Stickers -only-testing:LumivexaUITests/LumivexaUITests/test06Collage -only-testing:LumivexaUITests/LumivexaUITests/test07Template -only-testing:LumivexaUITests/LumivexaUITests/test10Compressors -only-testing:LumivexaUITests/LumivexaUITests/test11DarkMode" }
+          - { name: ui-video-camera, device: IPHONE_ID, only: "-only-testing:LumivexaUITests/LumivexaUITests/test08VideoEditor -only-testing:LumivexaUITests/LumivexaUITests/test09Camera" }
+          - { name: ui-ipad, device: IPAD_ID, only: "-only-testing:LumivexaUITests/LumivexaUITests/test12Pad" }
     steps:
       - uses: actions/checkout@v4
-      - name: Toolchain
-        run: |
-          xcodebuild -version
-          xcrun simctl list devices available | grep -E "iPhone|iPad|--" | head -40
       - name: Pick simulators
-        run: |
-          python3 scripts/pick_simulator.py >> "$GITHUB_ENV"
+        run: xcodebuild -version && python3 scripts/pick_simulator.py >> "$GITHUB_ENV"
       - name: Build for testing
-        id: build
         run: |
           set -o pipefail
-          xcodebuild build-for-testing -IDEBuildingContinueBuildingAfterErrors=YES OTHER_SWIFT_FLAGS='$(inherited) -continue-building-after-errors' -project Lumivexa.xcodeproj -scheme Lumivexa \
-            -destination "id=$IPHONE_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
-            | tee build.log | grep -E "error:|warning: unre|\*\* " | sort -u | head -300
-      - name: Unit tests
+          xcodebuild build-for-testing -IDEBuildingContinueBuildingAfterErrors=YES OTHER_SWIFT_FLAGS='$(inherited) -continue-building-after-errors' \
+            -project Lumivexa.xcodeproj -scheme Lumivexa -destination "id=${!SIM}" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee build.log | grep -E "error:|\*\* " | sort -u | head -300
+      - name: Test
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
-            -only-testing:LumivexaTests -destination "id=$IPHONE_ID" -derivedDataPath build \
-            -resultBundlePath unit.xcresult 2>&1 \
-            | tee unit.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* |METRIC" | head -300
-      - name: UI tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa ${{ matrix.only }} \
+            -destination "id=${!SIM}" -derivedDataPath build -resultBundlePath run.xcresult 2>&1 \
+            | tee test.log | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|\*\* " | head -300
+      - name: Collect screenshots
+        if: ${{ !cancelled() }}
         run: |
-          set -o pipefail
-          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
-            -only-testing:LumivexaUITests -destination "id=$IPHONE_ID" -derivedDataPath build \
-            -resultBundlePath ui.xcresult 2>&1 \
-            | tee ui.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* " | head -200
-      - name: iPad layout
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          set -o pipefail
-          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
-            -only-testing:LumivexaUITests/LumivexaUITests/test12Pad -destination "id=$IPAD_ID" -derivedDataPath build \
-            -resultBundlePath ipad.xcresult 2>&1 | tee ipad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " | head -40
-      - name: Export screenshots
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          for r in unit ui ipad; do xcrun xcresulttool export attachments --path $r.xcresult --output-path shots/$r || true; done
+          mkdir -p shots published && xcrun xcresulttool export attachments --path run.xcresult --output-path shots/run || true
           python3 scripts/collect_screenshots.py shots published
-      - name: Publish screenshots
-        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.build.outcome == 'success' }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "shots-${{ matrix.name }}", path: published }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: "logs-${{ matrix.name }}", path: "*.log" }
+
+  publish-screenshots:
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # replaces the `screenshots` branch, nothing else
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "shots-*", path: published, merge-multiple: true }
+      - name: Publish
         run: |
           cd published && git init -q -b screenshots && git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Screenshots from ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() }}
-        with:
-          name: results-${{ matrix.runner }}
-          path: |
-            *.log
-            shots
+
   release-build:
     name: release build (Xcode 26)
     runs-on: macos-15-intel
@@ -88,10 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest Xcode
-        run: |
-          ls -d /Applications/Xcode*.app
-          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
-          echo "DEVELOPER_DIR=$X/Contents/Developer" >> "$GITHUB_ENV"
+        run: echo "DEVELOPER_DIR=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer" >> "$GITHUB_ENV"
       - name: Metal toolchain
         run: xcodebuild -version && (xcrun metal --version || xcodebuild -downloadComponent MetalToolchain)
       - name: Release build for devices, unsigned
@@ -99,5 +96,5 @@ jobs:
           set -o pipefail
           xcodebuild build -project Lumivexa.xcodeproj -scheme Lumivexa -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 \
-            | tee release.log | grep -E "error:|\*\* |warning: .*deprecated" | sort -u | head -80
+            | tee release.log | grep -E "error:|\*\* " | sort -u | head -80
           du -sh build/Build/Products/Release-iphoneos/Lumivexa.app
