@@ -43,6 +43,7 @@ final class ThumbnailCache: @unchecked Sendable {
 struct AsyncThumb: View {
     let key: String; let make: @Sendable () -> UIImage?
     @State private var image: UIImage?
+    @State private var job: Task<Void, Never>?
     var body: some View {
         // The picture is an overlay, so a cropped image can never cover – or catch taps meant for – its neighbours.
         Color.clear.overlay {
@@ -50,7 +51,15 @@ struct AsyncThumb: View {
             else { LinearGradient(colors: [Theme.purple.opacity(0.12), Theme.pink.opacity(0.12)], startPoint: .top, endPoint: .bottom) }
         }
         .clipped().contentShape(Rectangle())
-        .task(id: key) { let i = await ThumbnailCache.shared.image(key, make); guard !Task.isCancelled else { return }; withAnimation(.easeOut(duration: 0.2)) { image = i } }
+        // Not `.task`: lazy grids can cancel it during their first layout pass and never start it again.
+        .onAppear { if image == nil { load() } }.onDisappear { job?.cancel(); job = nil }.onChange(of: key) { load() }
+    }
+}
+
+private extension AsyncThumb {
+    func load() {
+        job?.cancel(); let key = key, make = make
+        job = Task { let i = await ThumbnailCache.shared.image(key, make); guard !Task.isCancelled else { return }; withAnimation(.easeOut(duration: 0.2)) { image = i } }
     }
 }
 
