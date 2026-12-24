@@ -44,7 +44,7 @@ struct HomeView: View {
                 AdBanner().padding(.horizontal)
             }.padding(.bottom, 40).frame(maxWidth: 1100).frame(maxWidth: .infinity)
         }
-        .background(Theme.background).task { await AdService.shared.startIfNeeded() }.accessibilityIdentifier("home")
+        .background(Theme.background).overlay(alignment: .top) { Theme.background.frame(height: 0).ignoresSafeArea(edges: .top) }.task { await AdService.shared.startIfNeeded() }.accessibilityIdentifier("home")
     }
 
     private var header: some View {
@@ -56,11 +56,18 @@ struct HomeView: View {
     }
     private var hero: some View {
         Button { router.show(.camera(beauty: true)) } label: {
-            ZStack(alignment: .bottomLeading) {
-                AsyncThumb(key: "hero") { Samples.image("portrait").flatMap { RenderContext.uiImage(EffectsEngine.apply(.sparkles, intensity: 0.8, to: FilterLibrary.shared.apply("soft_petal", intensity: 1, to: $0))) } }.frame(height: 210).frame(maxWidth: .infinity).clipped()
-                LinearGradient(colors: [Theme.purple.opacity(0.95), Theme.pink.opacity(0.5), .clear], startPoint: .leading, endPoint: .trailing)
-                VStack(alignment: .leading, spacing: 10) { Text("Find your light").font(Theme.title(30)); Text("Live beauty, makeup and 120 filters").font(.subheadline); Label("Open Beauty Camera", systemImage: "camera.fill").font(.subheadline.bold()).foregroundStyle(Theme.purple).padding(.horizontal, 16).frame(height: 40).background(.white, in: Capsule()) }.foregroundStyle(.white).padding(20)
-            }.frame(height: 210).clipShape(RoundedRectangle(cornerRadius: 28))
+            ZStack(alignment: .leading) {
+                LinearGradient(colors: [Theme.purple, Theme.pink], startPoint: .topLeading, endPoint: .bottomTrailing)
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    AsyncThumb(key: "hero") { Samples.image("portrait").flatMap { i in let e = i.extent; return RenderContext.uiImage(EffectsEngine.apply(.sparkles, intensity: 0.8, to: FilterLibrary.shared.apply("soft_petal", intensity: 1, to: i.cropped(to: CGRect(x: 0, y: e.height * 0.32, width: e.width, height: e.height * 0.62)).atOrigin()))) } }
+                        .frame(width: 210).mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.45)], startPoint: .leading, endPoint: .trailing))
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Find your light").font(Theme.title(28)); Text("Live beauty, makeup\nand 120 filters").font(.subheadline).multilineTextAlignment(.leading)
+                    Label("Beauty Camera", systemImage: "camera.fill").font(.subheadline.bold()).foregroundStyle(Theme.purple).padding(.horizontal, 16).frame(height: 40).background(.white, in: Capsule())
+                }.foregroundStyle(.white).padding(20)
+            }.frame(height: 210).clipShape(RoundedRectangle(cornerRadius: 28)).contentShape(RoundedRectangle(cornerRadius: 28))
         }.buttonStyle(PressStyle()).padding(.horizontal).accessibilityLabel("Open Beauty Camera")
     }
     private var actions: some View {

@@ -44,27 +44,44 @@ struct ClipTimeline: View {
         ZStack(alignment: .topLeading) {
             Color.clear.frame(height: 58)
             ForEach(model.state.segments, id: \.index) { s in
-                let c = model.state.clips[s.index], sel = model.selection == .clip(c.id), w = max(x(s.duration), 14)
-                ClipStrip(clip: c, url: model.media.url(c.activeFile), width: w)
-                    .frame(width: w, height: 54).clipShape(RoundedRectangle(cornerRadius: 9))
-                    .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(sel ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(dropTarget == c.id ? Theme.cyan : .white.opacity(0.35)), lineWidth: sel || dropTarget == c.id ? 3 : 1))
-                    .overlay(alignment: .bottomLeading) { HStack(spacing: 4) { if c.speed != 1 { Text("\(c.speed.formatted())×") }; if c.isReversed { Image(systemName: "backward.fill") }; if c.isMuted { Image(systemName: "speaker.slash.fill") } }.font(.system(size: 9, weight: .bold)).foregroundStyle(.white).padding(4).shadow(radius: 2) }
-                    .onTapGesture { Haptics.select(); model.selection = sel ? nil : .clip(c.id) }
-                    .draggable(c.id.uuidString) { ClipStrip(clip: c, url: model.media.url(c.activeFile), width: 80).frame(width: 80, height: 54).clipShape(RoundedRectangle(cornerRadius: 9)) }
-                    .dropDestination(for: String.self) { ids, at in
-                        guard let id = ids.first.flatMap(UUID.init), id != c.id else { return false }
-                        model.edit { p in let after = at.x > w / 2; let i = p.clips.firstIndex { $0.id == c.id } ?? 0; p.move(id, before: after ? (i + 1 < p.clips.count ? p.clips[i + 1].id : nil) : c.id) }; Haptics.firm(); return true
-                    } isTargeted: { dropTarget = $0 ? c.id : (dropTarget == c.id ? nil : dropTarget) }
-                    .overlay { if sel { HStack(spacing: 0) { trimHandle(c, true); Spacer(minLength: 0); trimHandle(c, false) } } }
-                    .offset(x: x(s.start), y: 2).zIndex(sel ? 1 : 0)
-                    .accessibilityElement(children: .ignore).accessibilityLabel("Clip \(s.index + 1)").accessibilityValue(String(format: "%.1f seconds", s.duration)).accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton).accessibilityIdentifier("clip-\(s.index)")
-                    .accessibilityAction(named: "Move earlier") { if s.index > 0 { let t = model.state.clips[s.index - 1].id; model.edit { $0.move(c.id, before: t) } } }
-                    .accessibilityAction(named: "Move later") { model.edit { $0.move(c.id, before: s.index + 2 < $0.clips.count ? $0.clips[s.index + 2].id : nil) } }
-                if s.index < model.state.clips.count - 1 {
-                    Button { Haptics.tap(); onTransition(c.id) } label: { Image(systemName: c.transition.kind == .none ? "plus" : c.transition.kind.symbol).font(.system(size: 10, weight: .bold)).foregroundStyle(.black).frame(width: 22, height: 22).background(.white, in: RoundedRectangle(cornerRadius: 6)).shadow(radius: 2) }.buttonStyle(.plain).offset(x: x(s.end - s.overlap / 2) - 11, y: 18).zIndex(2).accessibilityLabel("Transition after clip \(s.index + 1)").accessibilityIdentifier("transition-\(s.index)")
-                }
+                let c = model.state.clips[s.index]
+                clipView(s, c, max(x(s.duration), 14))
+                if s.index < model.state.clips.count - 1 { transitionButton(s, c) }
             }
         }
+    }
+    private func border(_ c: VideoClip, _ sel: Bool) -> some View {
+        let target = dropTarget == c.id, style: AnyShapeStyle = sel ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(target ? Theme.cyan : Color.white.opacity(0.35))
+        return RoundedRectangle(cornerRadius: 9).strokeBorder(style, lineWidth: sel || target ? 3 : 1)
+    }
+    private func badges(_ c: VideoClip) -> some View {
+        HStack(spacing: 4) { if c.speed != 1 { Text("\(c.speed.formatted())×") }; if c.isReversed { Image(systemName: "backward.fill") }; if c.isMuted { Image(systemName: "speaker.slash.fill") } }
+            .font(.system(size: 9, weight: .bold)).foregroundStyle(.white).padding(4).shadow(radius: 2)
+    }
+    private func strip(_ c: VideoClip, _ w: CGFloat) -> some View { ClipStrip(clip: c, url: model.media.url(c.activeFile), width: w).frame(width: w, height: 54).clipShape(RoundedRectangle(cornerRadius: 9)) }
+    private func clipView(_ s: VideoProject.Segment, _ c: VideoClip, _ w: CGFloat) -> some View {
+        let sel = model.selection == .clip(c.id)
+        return strip(c, w).overlay(border(c, sel)).overlay(alignment: .bottomLeading) { badges(c) }
+            .onTapGesture { Haptics.select(); model.selection = sel ? nil : .clip(c.id) }
+            .draggable(c.id.uuidString) { strip(c, 80) }
+            .dropDestination(for: String.self) { ids, at in drop(ids, on: c, after: at.x > w / 2) } isTargeted: { on in if on { dropTarget = c.id } else if dropTarget == c.id { dropTarget = nil } }
+            .overlay { if sel { HStack(spacing: 0) { trimHandle(c, true); Spacer(minLength: 0); trimHandle(c, false) } } }
+            .modifier(ClipAccess(index: s.index, seconds: s.duration, selected: sel, earlier: { shift(s.index, by: -1) }, later: { shift(s.index, by: 1) }))
+            .offset(x: x(s.start), y: 2).zIndex(sel ? 1 : 0)
+    }
+    private func drop(_ ids: [String], on c: VideoClip, after: Bool) -> Bool {
+        guard let id = ids.first.flatMap(UUID.init), id != c.id else { return false }
+        model.edit { p in let i = p.clips.firstIndex { $0.id == c.id } ?? 0; p.move(id, before: after ? (i + 1 < p.clips.count ? p.clips[i + 1].id : nil) : c.id) }
+        Haptics.firm(); return true
+    }
+    private func shift(_ i: Int, by d: Int) {
+        let l = model.state.clips; guard l.indices.contains(i), l.indices.contains(i + d) else { return }
+        model.edit { p in p.clips.swapAt(i, i + d) }
+    }
+    private func transitionButton(_ s: VideoProject.Segment, _ c: VideoClip) -> some View {
+        Button { Haptics.tap(); onTransition(c.id) } label: {
+            Image(systemName: c.transition.kind == .none ? "plus" : c.transition.kind.symbol).font(.system(size: 10, weight: .bold)).foregroundStyle(.black).frame(width: 22, height: 22).background(.white, in: RoundedRectangle(cornerRadius: 6)).shadow(radius: 2)
+        }.buttonStyle(.plain).offset(x: x(s.end - s.overlap / 2) - 11, y: 18).zIndex(2).accessibilityLabel("Transition after clip \(s.index + 1)").accessibilityIdentifier("transition-\(s.index)")
     }
     private func trimHandle(_ c: VideoClip, _ leading: Bool) -> some View {
         Capsule().fill(.white).frame(width: 4, height: 22).frame(width: 18, height: 54).background(Theme.purple).contentShape(Rectangle())
@@ -101,6 +118,15 @@ struct ClipTimeline: View {
             .onTapGesture { Haptics.select(); select() }
             .gesture(DragGesture(minimumDistance: 4, coordinateSpace: .named("timeline")).onChanged { d in let s = movingItem ?? (id, start, end); movingItem = s; let a = min(max(s.1 + Double(d.translation.width / scale), 0), max(total - 0.2, 0)); update(id, a, a + s.2 - s.1) }.onEnded { _ in movingItem = nil; model.commit() }, including: sel ? .all : .subviews)
             .offset(x: x(start)).accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAddTraits(sel ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+private struct ClipAccess: ViewModifier {
+    let index: Int, seconds: Double, selected: Bool; let earlier: () -> Void, later: () -> Void
+    func body(content: Content) -> some View {
+        content.accessibilityElement(children: .ignore).accessibilityLabel("Clip \(index + 1)").accessibilityValue(String(format: "%.1f seconds", seconds))
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton).accessibilityIdentifier("clip-\(index)")
+            .accessibilityAction(named: "Move earlier", earlier).accessibilityAction(named: "Move later", later)
     }
 }
 

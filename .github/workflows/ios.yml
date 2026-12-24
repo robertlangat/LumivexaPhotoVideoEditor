@@ -56,10 +56,17 @@ jobs:
             -only-testing:LumivexaUITests -destination "id=$IPHONE_ID" -derivedDataPath build \
             -resultBundlePath ui.xcresult 2>&1 \
             | tee ui.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* " | head -200
+      - name: iPad layout
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa \
+            -only-testing:LumivexaUITests/LumivexaUITests/test12Pad -destination "id=$IPAD_ID" -derivedDataPath build \
+            -resultBundlePath ipad.xcresult 2>&1 | tee ipad.log | grep -E "error:|Test Case.*(passed|failed)|\*\* " | head -40
       - name: Export screenshots
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          for r in unit ui; do xcrun xcresulttool export attachments --path $r.xcresult --output-path shots/$r || true; done
+          for r in unit ui ipad; do xcrun xcresulttool export attachments --path $r.xcresult --output-path shots/$r || true; done
           python3 scripts/collect_screenshots.py shots published
       - name: Publish screenshots
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.build.outcome == 'success' }}

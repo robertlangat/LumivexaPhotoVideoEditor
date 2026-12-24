@@ -21,6 +21,7 @@ final class CameraModel {
     var resolution: VideoResolution { didSet { Task { await start() } } }
     var fps: Int { didSet { Task { await start() } } }
     var caps = CameraCapabilities(); var faces = 0
+    var landscape = false
     var countdown: Int?; var recording = false; var seconds = 0; var working = false
     var error: AppError?; var shot: Shot?; var denied = false
     @ObservationIgnored private var clock: Task<Void, Never>?
@@ -39,15 +40,19 @@ final class CameraModel {
         #if !targetEnvironment(simulator)
         if await !AVCaptureDevice.requestAccess(for: .video) { denied = true; return }
         #endif
-        denied = false
+        denied = false; updateOrientation()
         var audio = false
         if mode == .video, mic { // Ask for the microphone only once a video is wanted.
             #if !targetEnvironment(simulator)
             audio = await AVCaptureDevice.requestAccess(for: .audio); if !audio { mic = false }
             #endif
         }
-        do { caps = try await engine.start(front: front, resolution: resolution, fps: fps, slow: mode == .slow, audio: audio); if mode == .slow && caps.slowMotion == 0 { error = .unsupportedDevice(String(localized: "Slow motion with this camera")); mode = .video } }
+        do { caps = try await engine.start(front: front, resolution: resolution, fps: fps, slow: mode == .slow, audio: audio); updateOrientation(); if mode == .slow && caps.slowMotion == 0 { error = .unsupportedDevice(String(localized: "Slow motion with this camera")); mode = .video } }
         catch { self.error = error.asAppError }
+    }
+    func updateOrientation() {
+        guard let o = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first?.interfaceOrientation else { return }
+        landscape = o.isLandscape; engine.setInterface(o)
     }
     func flip() { front.toggle(); zoom = 1; torch = false; Haptics.firm(); Task { await start() } }
 
@@ -100,6 +105,7 @@ struct CameraView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
+            GeometryReader { g in Color.clear.onChange(of: g.size) { model?.updateOrientation() } }
             if let model { content(model) } else { ProgressView().tint(.white) }
         }
         .preferredColorScheme(.dark).statusBarHidden()
@@ -113,7 +119,7 @@ struct CameraView: View {
         return VStack(spacing: 0) {
             top(m)
             ZStack {
-                PreviewHost(view: m.preview).aspectRatio(m.aspect.ratio.map { CGFloat($0) } ?? 9 / 16, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 18))
+                PreviewHost(view: m.preview).aspectRatio(previewRatio(m), contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 18))
                     .overlay { if settings.cameraGrid { Grid3().stroke(.white.opacity(0.4), lineWidth: 0.7).allowsHitTesting(false) } }
                     .overlay { GeometryReader { g in
                         Color.clear.contentShape(Rectangle()).gesture(SpatialTapGesture().onEnded { t in focus = t.location; showEV = true; m.engine.focus(CGPoint(x: t.location.x / g.size.width, y: t.location.y / g.size.height)); Haptics.tap() })
@@ -141,6 +147,8 @@ struct CameraView: View {
         .fullScreenCover(item: $m.shot, onDismiss: { Task { await m.start() } }) { s in ShotReview(shot: s) }
         .onChange(of: pick) { _, item in if let item { pick = nil; router.open(item) { dismiss() } } }
     }
+
+    private func previewRatio(_ m: CameraModel) -> CGFloat { let r = CGFloat(m.aspect.ratio ?? 9 / 16); return m.landscape ? 1 / r : r }
 
     private var denied: some View {
         VStack(spacing: 14) {

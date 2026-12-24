@@ -32,6 +32,7 @@ struct SettingsView: View {
                 Section("Help") {
                     NavigationLink("Frequently asked questions") { DocumentView(title: "FAQ", file: "faq") }
                     Button("Contact support") { if let u = URL(string: "mailto:\(AppInfo.supportEmail)?subject=Lumivexa%20\(AppInfo.version)") { openURL(u) { if !$0 { notice = "Write to us at \(AppInfo.supportEmail)" } } } }
+                    if AdService.shared.config.enabled { Button("Report an advertisement") { if let u = URL(string: "mailto:\(AppInfo.supportEmail)?subject=Lumivexa%20ad%20report") { openURL(u) { if !$0 { notice = "Write to us at \(AppInfo.supportEmail) and describe the ad." } } } } }
                     Button("Rate Lumivexa") { if let u = AppInfo.storeURL { openURL(u.appending(queryItems: [.init(name: "action", value: "write-review")])) } else { notice = "Ratings open once Lumivexa is on the App Store. Thank you for wanting to help!" } }
                     ShareLink("Share Lumivexa", item: AppInfo.storeURL?.absoluteString ?? String(localized: "I'm editing with Lumivexa, a completely free photo and video editor. Capture. Enhance. Shine."))
                 }

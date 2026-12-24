@@ -29,6 +29,10 @@ final class LumivexaUITests: XCTestCase {
     func test08VideoEditor() { launch(); tap("home-video"); find("video-preview", 60); pause(3); shot("24-video"); tap("clip-0"); pause(1); shot("25-video-clip"); tap("tool-Filters"); pause(3); tap("filter-Lumivexa Glow"); pause(2); shot("26-video-filter"); tap("tool-done"); tap("play"); pause(2); shot("27-video-playing"); tap("editor-export"); find("export-video"); pause(1); shot("28-video-export"); app.swipeUp(); tap("export-video"); find("save-photos", 180); pause(1); shot("29-video-done") }
     func test09Camera() { launch(); tap("home-beauty"); find("camera-preview"); pause(5); shot("30-camera"); tap("chip-Filters"); pause(3); shot("31-camera-filters"); tap("shutter"); find("review-edit", 40); pause(1); shot("32-camera-review"); tap("review-close"); pause(1); tap("mode-Video"); pause(2); tap("shutter"); pause(3); tap("shutter"); find("review-edit", 40); shot("33-camera-video") }
     func test10Compressors() { launch(); app.swipeUp(velocity: .slow); tap("home-compressvideo"); find("pick-video"); shot("34-compress-video") }
-    func test11DarkMode() { XCUIDevice.shared.appearance = .dark; launch(); find("home-camera"); pause(4); shot("35-home-dark"); tap("home-filters"); find("editor-image"); pause(4); shot("36-editor-dark"); XCUIDevice.shared.appearance = .light }
+    func test11DarkMode() { app.launchArguments = ["-uitest", "-fresh", "-skipOnboarding", "-appearance", "dark"]; app.launch(); find("home-camera"); pause(4); shot("35-home-dark"); tap("home-filters"); find("editor-image"); pause(4); shot("36-editor-dark") }
+    func test12Pad() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad); launch(); pause(4); shot("ipad-home"); tap("tab-templates"); pause(8); shot("ipad-templates"); tap("tab-home"); tap("home-filters"); find("editor-image"); pause(5); shot("ipad-editor")
+        XCUIDevice.shared.orientation = .landscapeLeft; pause(3); shot("ipad-editor-landscape"); XCUIDevice.shared.orientation = .portrait
+    }
 }
 private extension XCUIApplication { func swipeLeftNear(_ e: XCUIElement) { let y = e.frame.midY, a = coordinate(withNormalizedOffset: .zero); a.withOffset(CGVector(dx: frame.width * 0.8, dy: y)).press(forDuration: 0.05, thenDragTo: a.withOffset(CGVector(dx: frame.width * 0.3, dy: y))) } }

@@ -165,7 +165,7 @@ struct FilterPicker: View {
             ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(["All", "Favourites"] + FilterLibrary.shared.categories, id: \.self) { c in Chip(title: c, active: c == category) { category = c } } }.padding(.horizontal) }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 10) {
-                    cell(title: String(localized: "Original"), active: filterID == nil) { filterID = nil; onEnd() } content: { let s = source; AsyncThumb(key: "f-none-\(sourceKey)") { (s ?? Samples.image("sunset")).flatMap { RenderContext.uiImage($0.fitted(longSide: 260)) } } }
+                    cell(title: String(localized: "Original"), active: filterID == nil) { filterID = nil; onEnd() } content: { let s = source; AsyncThumb(key: "f-none-\(s == nil ? "sunset" : sourceKey)") { (s ?? Samples.image("sunset")).flatMap { RenderContext.uiImage($0.fitted(longSide: 260)) } } }
                     ForEach(items) { f in cell(title: f.name, active: filterID == f.id) { if filterID != f.id { filterID = f.id; intensity = 100 }; onEnd() } content: { FilterThumb(filter: f, source: source, sourceKey: sourceKey) } }
                 }.padding(.horizontal)
             }.frame(height: 104).overlay { if items.isEmpty { Text("Tap the heart on a filter to keep it here.").font(.footnote).foregroundStyle(.secondary) } }

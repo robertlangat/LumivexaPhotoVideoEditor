@@ -47,7 +47,7 @@ struct PhotoExportView: View {
     let render: () async throws -> CIImage
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
-    @State private var image: CIImage?; @State private var thumb: UIImage?
+    @State private var image: CIImage?; @State private var thumb: UIImage?; @State private var seeThrough = false
     @State private var format = PhotoFormat.jpeg; @State private var quality = 92.0; @State private var longSide: Int?; @State private var custom = ""
     @State private var estimate: Int64?; @State private var busy = false; @State private var error: AppError?; @State private var result: (URL, Int64, String)?
     @State private var task: Task<Void, Never>?
@@ -67,7 +67,7 @@ struct PhotoExportView: View {
             do {
                 let i = try await render(); let t = await Task.detached { RenderContext.uiImage(i.fitted(longSide: 1000)) }.value
                 image = i; thumb = t
-                if hasAlpha(t) { format = .png }
+                if hasAlpha(t) { seeThrough = true; format = .png }
             } catch { self.error = error.asAppError }
             busy = false
         }
@@ -79,8 +79,8 @@ struct PhotoExportView: View {
     private var options: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                if let thumb { Image(uiImage: thumb).resizable().scaledToFit().frame(maxHeight: 280).background(Checkerboard()).clipShape(RoundedRectangle(cornerRadius: 18)).frame(maxWidth: .infinity).accessibilityLabel("Preview") }
-                VStack(alignment: .leading, spacing: 10) { Text("Format").font(.headline); Picker("Format", selection: $format) { ForEach(PhotoFormat.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented); if format == .jpeg { Text("JPEG can't be see-through. Choose PNG to keep a removed background.").font(.caption).foregroundStyle(.secondary) } }
+                if let thumb { Image(uiImage: thumb).resizable().scaledToFit().background { if seeThrough { Checkerboard() } }.frame(maxHeight: 280).clipShape(RoundedRectangle(cornerRadius: 18)).frame(maxWidth: .infinity).accessibilityLabel("Preview") }
+                VStack(alignment: .leading, spacing: 10) { Text("Format").font(.headline); Picker("Format", selection: $format) { ForEach(PhotoFormat.allCases) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented); if seeThrough && format == .jpeg { Text("JPEG can't be see-through. Choose PNG to keep a removed background.").font(.caption).foregroundStyle(.secondary) } }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Size").font(.headline)
                     ScrollView(.horizontal, showsIndicators: false) { HStack { Chip(title: String(localized: "Original"), active: longSide == nil) { longSide = nil; custom = "" }; ForEach([4096, 2048, 1080], id: \.self) { n in Chip(title: "\(n) px", active: longSide == n) { longSide = n } } } }

@@ -23,7 +23,8 @@ struct EditSlider: View {
             }
             GeometryReader { g in
                 let w = g.size.width - 26, span = range.upperBound - range.lowerBound
-                let x = (value - range.lowerBound) / span * w, zero = min(max((defaultValue - range.lowerBound) / span, 0), 1) * w
+                let origin = range.lowerBound < 0 ? 0 : range.lowerBound   // two-way sliders fill from the middle
+                let x = (value - range.lowerBound) / span * w, zero = (origin - range.lowerBound) / span * w
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.12)).frame(height: 5).padding(.horizontal, 13)
                     Capsule().fill(Theme.brand).frame(width: abs(x - zero), height: 5).offset(x: min(x, zero) + 13)

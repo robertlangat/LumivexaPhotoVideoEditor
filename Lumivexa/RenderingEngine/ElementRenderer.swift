@@ -102,7 +102,9 @@ enum ElementRenderer {
             let path = Shapes.path(e.shape, in: e.borderWidth > 0 ? r.insetBy(dx: size.width * e.borderWidth / 2, dy: size.width * e.borderWidth / 2) : r, corner: e.corner)
             if e.borderWidth > 0 { UIColor(hex: e.colours.first ?? "FFFFFF").setStroke(); path.lineWidth = size.width * e.borderWidth; path.stroke(); return }
             if e.colours.count > 1, let g = CGGradient(colorsSpace: RenderContext.sRGB, colors: e.colours.map { UIColor(hex: $0).cgColor } as CFArray, locations: nil) {
-                path.addClip(); c.drawLinearGradient(g, start: .zero, end: CGPoint(x: r.maxX, y: r.maxY), options: [])
+                // See-through scrims fade straight down; anything else runs corner to corner.
+                let scrim = e.colours[0].count == 8
+                path.addClip(); c.drawLinearGradient(g, start: .zero, end: CGPoint(x: scrim ? 0 : r.maxX, y: r.maxY), options: [])
             } else { UIColor(hex: e.colours.first ?? "FFFFFF").setFill(); path.fill() }
         }.map(centred)
     }

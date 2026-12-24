@@ -83,7 +83,7 @@ struct PhotoToolPanel: View {
                         let on = model.state.effects[e.rawValue] != nil, src = model.proxy
                         Button { Haptics.select(); effect = e; model.edit { $0.effects[e.rawValue] = on ? nil : EffectLayer() } } label: {
                             VStack(spacing: 5) {
-                                AsyncThumb(key: "e-\(e.rawValue)-\(model.project.id)") { (src ?? Samples.image("sunset")).flatMap { RenderContext.uiImage(EffectsEngine.apply(e, intensity: 0.85, to: $0.fitted(longSide: 260))) } }
+                                AsyncThumb(key: "e-\(e.rawValue)-\(src == nil ? "none" : model.project.id.uuidString)") { (src ?? Samples.image("sunset")).flatMap { RenderContext.uiImage(EffectsEngine.apply(e, intensity: 0.85, to: $0.fitted(longSide: 260))) } }
                                     .frame(width: 72, height: 78).clipShape(RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.brand, lineWidth: on ? 3 : 0))
                                 Text(e.title).font(.caption2).lineLimit(1).frame(width: 74)
                             }

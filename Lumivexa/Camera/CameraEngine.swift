@@ -25,10 +25,11 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var photoHandlers: [Int64: PhotoHandler] = [:]
     private var sampleTimer: DispatchSourceTimer?
+    private var observers: [NSObjectProtocol] = []
 
     // Shared with the frame queue, guarded by `lock`.
     private let lock = NSLock()
-    private var _look = CameraLook(), _aspect = CaptureAspect.p34, _faces: [FaceGeometry] = [], _recorder: FrameRecorder?, _burst: ((CIImage) -> Void)?, _mirrorSaved = true, _front = true, _detecting = false
+    private var _look = CameraLook(), _aspect = CaptureAspect.p34, _faces: [FaceGeometry] = [], _recorder: FrameRecorder?, _burst: ((CIImage) -> Void)?, _mirrorSaved = true, _front = true, _detecting = false, _angle: CGFloat = 90
     private let smoother = FaceSmoother()
     var look: CameraLook { get { lock.withLock { _look } } set { lock.withLock { _look = newValue } } }
     var aspect: CaptureAspect { get { lock.withLock { _aspect } } set { lock.withLock { _aspect = newValue } } }
@@ -47,7 +48,8 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         return try await withCheckedThrowingContinuation { c in queue.async { do { c.resume(returning: try self.configure(front: front, resolution: resolution, fps: fps, slow: slow, audio: audio)) } catch { c.resume(throwing: error) } } }
         #endif
     }
-    func stop() { sampleTimer?.cancel(); sampleTimer = nil; queue.async { if self.session.isRunning { self.session.stopRunning() } }; NotificationCenter.default.removeObserver(self) }
+    func stop() { sampleTimer?.cancel(); sampleTimer = nil; queue.async { if self.session.isRunning { self.session.stopRunning() } } }
+    deinit { observers.forEach(NotificationCenter.default.removeObserver) }
 
     private static func find(_ p: AVCaptureDevice.Position) -> AVCaptureDevice? {
         let types: [AVCaptureDevice.DeviceType] = p == .front ? [.builtInTrueDepthCamera, .builtInWideAngleCamera] : [.builtInTripleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInWideAngleCamera]
@@ -78,9 +80,11 @@ final class CameraEngine: NSObject, @unchecked Sendable {
             audioOut.setSampleBufferDelegate(self, queue: frames); if session.canAddOutput(audioOut) { session.addOutput(audioOut) }
             if session.canAddOutput(photoOut) { session.addOutput(photoOut) }
             let nc = NotificationCenter.default
-            nc.addObserver(forName: .AVCaptureSessionWasInterrupted, object: session, queue: nil) { [weak self] _ in self?.onInterruption?() }
-            nc.addObserver(forName: .AVCaptureSessionInterruptionEnded, object: session, queue: nil) { [weak self] _ in self?.queue.async { self?.session.startRunning() } }
-            nc.addObserver(forName: .AVCaptureSessionRuntimeError, object: session, queue: nil) { [weak self] _ in self?.queue.async { self?.session.startRunning() } }
+            observers = [
+                nc.addObserver(forName: .AVCaptureSessionWasInterrupted, object: session, queue: nil) { [weak self] _ in self?.onInterruption?() },
+                nc.addObserver(forName: .AVCaptureSessionInterruptionEnded, object: session, queue: nil) { [weak self] _ in self?.queue.async { self?.session.startRunning() } },
+                nc.addObserver(forName: .AVCaptureSessionRuntimeError, object: session, queue: nil) { [weak self] _ in self?.queue.async { self?.session.startRunning() } },
+            ]
         }
 
         var caps = CameraCapabilities(hasFront: Self.find(.front) != nil, hasBack: Self.find(.back) != nil, hasFlash: cam.hasFlash, hasTorch: cam.hasTorch, maxZoom: min(Double(cam.maxAvailableVideoZoomFactor), 10), minEV: Double(cam.minExposureTargetBias), maxEV: Double(cam.maxExposureTargetBias))
@@ -100,7 +104,8 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         if let big = cam.activeFormat.supportedMaxPhotoDimensions.max(by: { $0.width < $1.width }) { photoOut.maxPhotoDimensions = big }
         photoOut.maxPhotoQualityPrioritization = .quality
         if let c = videoOut.connection(with: .video) {
-            if c.isVideoRotationAngleSupported(90) { c.videoRotationAngle = 90 }
+            let angle = lock.withLock { _angle }
+            if c.isVideoRotationAngleSupported(angle) { c.videoRotationAngle = angle }
             if c.isVideoMirroringSupported { c.automaticallyAdjustsVideoMirroring = false; c.isVideoMirrored = isFront }
             if c.isVideoStabilizationSupported { c.preferredVideoStabilizationMode = .standard }
         }
@@ -110,6 +115,15 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         return caps
     }
 
+    /// Turns the live picture with the interface. iPhone stays portrait; iPad can be held any way round.
+    func setInterface(_ o: UIInterfaceOrientation) {
+        let front = lock.withLock { _front }
+        // 0° is each sensor's own landscape: right-way-up for the rear camera, the opposite for the front.
+        let angle: CGFloat = switch o { case .landscapeRight: front ? 180 : 0; case .landscapeLeft: front ? 0 : 180; case .portraitUpsideDown: 270; default: 90 }
+        lock.withLock { _angle = angle }
+        queue.async { if let c = self.videoOut.connection(with: .video), c.isVideoRotationAngleSupported(angle) { c.videoRotationAngle = angle } }
+    }
+
     // MARK: Controls
     private func withDevice(_ f: @escaping (AVCaptureDevice) -> Void) { queue.async { guard let d = self.device, (try? d.lockForConfiguration()) != nil else { return }; f(d); d.unlockForConfiguration() } }
     func zoom(_ z: Double) { withDevice { $0.videoZoomFactor = min(max(z, $0.minAvailableVideoZoomFactor), $0.maxAvailableVideoZoomFactor) } }
@@ -117,10 +131,11 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     func torch(_ on: Bool) { withDevice { if $0.hasTorch && $0.isTorchModeSupported(.on) { $0.torchMode = on ? .on : .off } } }
     /// `unit` is a point on the upright, on-screen picture, top-left origin.
     func focus(_ unit: CGPoint) {
-        let front = lock.withLock { _front }
+        let (front, angle) = lock.withLock { (_front, _angle) }
         withDevice { d in
-            // Sensor space is landscape; the on-screen picture is that rotated 90° (and mirrored for the front camera).
-            let p = CGPoint(x: unit.y, y: front ? unit.x : 1 - unit.x)
+            // Undo the mirroring, then the rotation, to get back to the sensor's own landscape space.
+            let x = front ? 1 - unit.x : unit.x, y = unit.y
+            let p = switch angle { case 0: CGPoint(x: x, y: y); case 180: CGPoint(x: 1 - x, y: 1 - y); case 270: CGPoint(x: 1 - y, y: x); default: CGPoint(x: y, y: 1 - x) }
             if d.isFocusPointOfInterestSupported { d.focusPointOfInterest = p; if d.isFocusModeSupported(.autoFocus) { d.focusMode = .autoFocus } }
             if d.isExposurePointOfInterestSupported { d.exposurePointOfInterest = p; if d.isExposureModeSupported(.continuousAutoExposure) { d.exposureMode = .continuousAutoExposure } }
         }
@@ -178,7 +193,7 @@ final class CameraEngine: NSObject, @unchecked Sendable {
     // MARK: Video
     var isRecording: Bool { lock.withLock { _recorder != nil } }
     func startRecording(fps: Int, slowFactor: Double, audio: Bool) {
-        let angle = rotation.map { $0.videoRotationAngleForHorizonLevelCapture - 90 } ?? 0
+        let angle = rotation.map { $0.videoRotationAngleForHorizonLevelCapture - lock.withLock { _angle } } ?? 0
         let r = FrameRecorder(url: Files.temp("mp4"), fps: fps, slow: slowFactor, audio: audio && slowFactor == 1, rotation: angle, flip: lock.withLock { _front && !_mirrorSaved }); lock.withLock { _recorder = r }
     }
     func stopRecording() async throws -> URL {
@@ -191,8 +206,9 @@ final class CameraEngine: NSObject, @unchecked Sendable {
         let (look, aspect, faces, recorder, burst) = lock.withLock { (_look, _aspect, _faces, _recorder, _burst) }
         if look.needsFaces { detect(image) }
         var s = look.state; s.adjustments = [:]
-        // Preview at up to 1080 wide keeps 60 fps headroom; recordings use the full frame.
-        let base = recorder == nil && burst == nil ? image.fitted(longSide: 1920) : image
+        // A smaller preview leaves headroom, and a hot phone gets a smaller one still. Recordings always use the full frame.
+        let hot = ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+        let base = recorder == nil && burst == nil ? image.fitted(longSide: hot ? 960 : 1920) : image
         let out = Self.crop(PhotoRenderer.render(base, s, RenderInputs(faces: look.needsFaces ? faces : [], media: media), time: time.seconds, live: true), aspect)
         onFrame?(out); recorder?.append(out, time); burst?(out)
     }
