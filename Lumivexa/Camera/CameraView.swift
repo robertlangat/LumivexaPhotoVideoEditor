@@ -256,8 +256,9 @@ struct ShotReview: View {
             }.padding(.horizontal)
         }
         .padding(.vertical).background(Color.black.ignoresSafeArea()).foregroundStyle(.white).preferredColorScheme(.dark).errorAlert($error)
-        .task { switch shot { case .photo(_, let e): images = [e].compactMap(RenderContext.uiImage); case .burst(let l): images = l.compactMap(RenderContext.uiImage); case .video(let u): let p = AVPlayer(url: u); player = p; p.play() } }
+        .task { switch shot { case .photo(_, let e): images = await Self.draw([e]); case .burst(let l): images = await Self.draw(l); case .video(let u): let p = AVPlayer(url: u); player = p; p.play() } }
     }
+    private static func draw(_ l: [CIImage]) async -> [UIImage] { await Task.detached { l.compactMap { RenderContext.uiImage($0.fitted(longSide: 2400)) } }.value }
     private func cleanup() { if case .video(let u) = shot { try? FileManager.default.removeItem(at: u) } }
     private func jpeg(_ i: CIImage) throws -> URL { try PhotoExporter.write(PhotoExporter.encode(i, format: .jpeg, quality: 0.95), ext: "jpg") }
     private func save() async {

@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreImage
-import MetalKit
+import Metal
+import QuartzCore
 import UIKit
 
 enum CaptureAspect: String, CaseIterable, Identifiable { case square = "1:1", p34 = "3:4", l43 = "4:3", p916 = "9:16", l169 = "16:9", full = "Full"
@@ -289,21 +290,28 @@ final class FrameRecorder {
     }
 }
 
-/// Draws the newest processed frame.
-final class PreviewView: MTKView, MTKViewDelegate {
-    private let lockImage = NSLock(); private var latest: CIImage?
+/// Shows processed frames. Drawing happens on the caller's queue, never on the main thread; when the GPU falls
+/// behind, `nextDrawable` holds the camera queue back and late frames are dropped before any work is done on them.
+final class PreviewView: UIView {
+    override static var layerClass: AnyClass { CAMetalLayer.self }
+    private var metal: CAMetalLayer { layer as! CAMetalLayer }
     init() {
-        super.init(frame: .zero, device: RenderContext.device); delegate = self; framebufferOnly = false; isPaused = true; enableSetNeedsDisplay = false; colorPixelFormat = .bgra8Unorm; backgroundColor = .black; contentMode = .scaleAspectFit; isOpaque = true
+        super.init(frame: .zero)
+        metal.device = RenderContext.device; metal.pixelFormat = .bgra8Unorm; metal.framebufferOnly = false; metal.isOpaque = true; metal.colorspace = RenderContext.sRGB; backgroundColor = .black
+        target = metal
     }
-    required init(coder: NSCoder) { fatalError("not used") }
-    func show(_ i: CIImage) { lockImage.withLock { latest = i }; DispatchQueue.main.async { [weak self] in self?.draw() } }
-    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
-    func draw(in view: MTKView) {
-        guard let img = lockImage.withLock({ latest }), let drawable = currentDrawable, let buffer = RenderContext.queue?.makeCommandBuffer() else { return }
-        let target = CGRect(origin: .zero, size: drawableSize); guard target.width > 0 else { return }
-        let fitted = img.transformed(by: .init(scaleX: target.width / img.extent.width, y: target.width / img.extent.width))
-        let placed = fitted.transformed(by: .init(translationX: 0, y: (target.height - fitted.extent.height) / 2)).composited(over: CIImage(color: .black).cropped(to: target))
-        RenderContext.shared.render(placed, to: drawable.texture, commandBuffer: buffer, bounds: target, colorSpace: RenderContext.sRGB)
+    required init?(coder: NSCoder) { nil }
+    /// Set once on the main thread; CAMetalLayer hands out drawables on any thread.
+    private var target: CAMetalLayer?
+    override func layoutSubviews() {
+        super.layoutSubviews(); let s = window?.screen.scale ?? traitCollection.displayScale, size = CGSize(width: bounds.width * s, height: bounds.height * s)
+        if size.width > 0, size.height > 0, size != metal.drawableSize { metal.drawableSize = size }
+    }
+    func show(_ img: CIImage) {
+        guard let target, target.drawableSize.width > 1, let drawable = target.nextDrawable(), let buffer = RenderContext.queue?.makeCommandBuffer() else { return }
+        let area = CGRect(x: 0, y: 0, width: drawable.texture.width, height: drawable.texture.height), k = area.width / img.extent.width
+        let fitted = img.transformed(by: .init(scaleX: k, y: k)), placed = fitted.transformed(by: .init(translationX: 0, y: (area.height - fitted.extent.height) / 2)).composited(over: CIImage(color: .black).cropped(to: area))
+        RenderContext.shared.render(placed, to: drawable.texture, commandBuffer: buffer, bounds: area, colorSpace: RenderContext.sRGB)
         buffer.present(drawable); buffer.commit()
     }
 }

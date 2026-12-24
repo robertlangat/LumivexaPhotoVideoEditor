@@ -122,11 +122,14 @@ final class PhotoEditorModel {
     func resetAll() { let base = state.baseFile; edit { $0 = EditState() }; selection = nil; if base != nil { Task { await reloadBase() } } }
 
     private func scheduleSave() { saveTask?.cancel(); saveTask = Task { [weak self] in try? await Task.sleep(for: .seconds(0.8)); if !Task.isCancelled { self?.saveNow() } } }
-    func saveNow() { saveTask?.cancel(); service.save(history.current, for: project.id, thumbnail: composite(longSide: 480)) }
-
-    private func composite(longSide: CGFloat) -> CGImage? {
-        guard let proxy else { return nil }
-        return RenderContext.cgImage(PhotoRenderer.render(proxy.fitted(longSide: longSide), history.current, inputs))
+    /// The recipe is written at once; its thumbnail follows when it has been drawn off the main thread.
+    func saveNow() {
+        saveTask?.cancel(); let s = history.current, id = project.id, i = inputs; service.save(s, for: id)
+        guard let proxy else { return }
+        Task { [service] in
+            let thumb = await Task.detached(priority: .utility) { RenderContext.cgImage(PhotoRenderer.render(proxy.fitted(longSide: 480), s, i)) }.value
+            if let thumb { service.saveThumbnail(thumb, for: id) }
+        }
     }
 
     // MARK: Work that takes a moment
@@ -180,13 +183,19 @@ final class PhotoEditorModel {
     }
     func autoColour() {
         guard let proxy else { return }
-        let a = ImageStats(proxy).automaticAdjustments()
-        edit { s in for k in [AdjustmentKind.whiteBalance, .vibrance] { s[k] = a[k] ?? 0 } }; Haptics.success()
+        run(String(localized: "Reading light and colour…")) { [self] in
+            let a = await Task.detached { ImageStats(proxy).automaticAdjustments() }.value
+            edit { s in for k in [AdjustmentKind.whiteBalance, .vibrance] { s[k] = a[k] ?? 0 } }; Haptics.success()
+        }
     }
     func autoBeauty() {
         guard let proxy else { return }
         guard !inputs.faces.isEmpty else { error = .noFace; return }
-        edit { $0.beauty = BeautyEngine.automatic(for: proxy, faces: inputs.faces) }; Haptics.success()
+        let faces = inputs.faces
+        run(String(localized: "Reading light and colour…")) { [self] in
+            let b = await Task.detached { BeautyEngine.automatic(for: proxy, faces: faces) }.value
+            edit { $0.beauty = b }; Haptics.success()
+        }
     }
 
     /// Super-resolution or restoration. The result becomes a new base file; the original stays in the project.

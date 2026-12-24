@@ -65,15 +65,15 @@ struct PhotoExportView: View {
         .task {
             quality = settings.photoQuality * 100; busy = true
             do {
-                let i = try await render(); let t = await Task.detached { RenderContext.uiImage(i.fitted(longSide: 1000)) }.value
+                let i = try await render(); let (t, clear) = await Task.detached { let t = RenderContext.uiImage(i.fitted(longSide: 1000)); return (t, Self.hasAlpha(t)) }.value
                 image = i; thumb = t
-                if hasAlpha(t) { seeThrough = true; format = .png }
+                if clear { seeThrough = true; format = .png }
             } catch { self.error = error.asAppError }
             busy = false
         }
         .task(id: "\(format.rawValue)-\(Int(quality))-\(longSide ?? 0)-\(image != nil)") { await updateEstimate() }
     }
-    private func hasAlpha(_ i: UIImage?) -> Bool { guard let i, let ci = CIImage(image: i) else { return false }; let f = CIFilter(name: "CIAreaMinimumAlpha", parameters: ["inputImage": ci, "inputExtent": CIVector(cgRect: ci.extent)])?.outputImage; var p = [UInt8](repeating: 255, count: 4); if let f { RenderContext.shared.render(f, toBitmap: &p, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil) }; return p[3] < 250 }
+    private nonisolated static func hasAlpha(_ i: UIImage?) -> Bool { guard let i, let ci = CIImage(image: i) else { return false }; let f = CIFilter(name: "CIAreaMinimumAlpha", parameters: ["inputImage": ci, "inputExtent": CIVector(cgRect: ci.extent)])?.outputImage; var p = [UInt8](repeating: 255, count: 4); if let f { RenderContext.shared.render(f, toBitmap: &p, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil) }; return p[3] < 250 }
     private var target: CGSize { guard let e = image?.extent else { return .zero }; let k = longSide.map { min(1, CGFloat($0) / max(e.width, e.height)) } ?? 1; return CGSize(width: (e.width * k).rounded(), height: (e.height * k).rounded()) }
 
     private var options: some View {

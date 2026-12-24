@@ -5,7 +5,9 @@ final class LumivexaUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false; app = XCUIApplication() }
     private func launch(onboarded: Bool = true) { app.launchArguments = ["-uitest", "-fresh"] + (onboarded ? ["-skipOnboarding"] : []); app.launch(); if onboarded { find("home-camera"); pause(3) } }
     private func shot(_ n: String) { let a = XCTAttachment(screenshot: app.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
-    @discardableResult private func find(_ id: String, _ t: TimeInterval = 75) -> XCUIElement { let e = app.descendants(matching: .any)[id].firstMatch; if !e.waitForExistence(timeout: t) { shot("failure-\(id)"); XCTFail("\(id) not found") }; return e }
+    /// Searching only buttons keeps queries quick on screens with hundreds of elements.
+    private static let notButtons: Set<String> = ["editor-image", "camera-preview", "video-preview", "appearance"]
+    @discardableResult private func find(_ id: String, _ t: TimeInterval = 75) -> XCUIElement { let e = Self.notButtons.contains(id) ? app.descendants(matching: .any)[id].firstMatch : app.buttons[id].firstMatch; if !e.waitForExistence(timeout: t) { shot("failure-\(id)"); XCTFail("\(id) not found") }; return e }
     private func tap(_ id: String) { find(id).tap() }
     /// Rails scroll sideways, so bring a button on screen first.
     private func tapInRail(_ id: String) { let e = find(id); var n = 0; while e.frame.maxX > app.frame.width - 4 && n < 10 { app.swipeLeft(atHeight: e.frame.midY); pause(0.6); n += 1 }; e.tap() }

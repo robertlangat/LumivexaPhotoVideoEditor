@@ -7,7 +7,7 @@ struct CanvasEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var tab: Tab?
     @State private var picks: [PhotosPickerItem] = []; @State private var picking = false; @State private var replacing: UUID?
-    @State private var layers = false; @State private var export = false; @State private var bgImage: CIImage?
+    @State private var layers = false; @State private var export = false; @State private var bgImage: UIImage?
     @State private var customW = ""; @State private var customH = ""
     enum Tab: String, CaseIterable, Identifiable { case layout, style, size, background, filters, text, stickers; var id: String { rawValue }
         var title: String { switch self { case .layout: String(localized: "Layout"); case .style: String(localized: "Spacing"); case .size: String(localized: "Size"); case .background: String(localized: "Background"); case .filters: String(localized: "Filters"); case .text: String(localized: "Text"); case .stickers: String(localized: "Stickers") } }
@@ -26,7 +26,7 @@ struct CanvasEditorView: View {
         }
         .overlay { if let b = model.busy { BusyOverlay(title: b) } }
         .errorAlert($model.error)
-        .task(id: model.doc.background) { let d = model.doc, m = model.media; bgImage = CanvasRenderer.background(d.background, size: CGSize(width: d.width / 2, height: d.height / 2), media: m) }
+        .task(id: model.doc.background) { let d = model.doc, m = model.media; bgImage = await Task.detached { RenderContext.uiImage(CanvasRenderer.background(d.background, size: CGSize(width: d.width / 2, height: d.height / 2), media: m)) }.value }
         .onChange(of: model.selection) { if model.selection != nil { tab = nil } }
         .task { if model.isCollage && model.doc.photoSlots.allSatisfy({ $0.file == nil }) { picking = true } }
     }
@@ -58,7 +58,7 @@ struct CanvasEditorView: View {
         switch b.kind {
         case .colour: Color(hex: b.colours.first ?? "FFFFFF")
         case .clear: Checkerboard()
-        case .gradient, .image: if let bgImage, let i = RenderContext.uiImage(bgImage) { Image(uiImage: i).resizable().frame(width: size.width, height: size.height) } else { Color.white }
+        case .gradient, .image: if let bgImage { Image(uiImage: bgImage).resizable().frame(width: size.width, height: size.height) } else { Color.white }
         }
     }
 

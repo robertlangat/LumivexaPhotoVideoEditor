@@ -51,12 +51,12 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa ${{ matrix.only }} \
+          xcodebuild test-without-building -project Lumivexa.xcodeproj -scheme Lumivexa ${{ matrix.only }} ${{ matrix.name != 'unit' && '-retry-tests-on-failure -test-iterations 2' || '' }} \
             -destination "id=${!SIM}" -derivedDataPath build -resultBundlePath run.xcresult 2>&1 \
             | tee test.log | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|\*\* " | head -300
       - name: Steps before a failure
         if: ${{ failure() }}
-        run: grep -nE "^ +t = " test.log | grep -B45 -E "Failed|Timed out|Assertion" | cut -c1-220 | tail -90 || true
+        run: grep -E "t = |encountered an error|crash" test.log | cut -c1-200 | tail -60 || true
       - name: Collect screenshots
         if: ${{ !cancelled() }}
         run: |

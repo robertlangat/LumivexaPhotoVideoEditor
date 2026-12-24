@@ -48,8 +48,12 @@ final class ProjectService {
     func save<T: Encodable>(_ payload: T, for id: UUID, thumbnail: CGImage? = nil) {
         guard let p = project(id), let data = try? JSONEncoder().encode(payload) else { return }
         try? media(id).write(data, as: "project.json")
-        if let thumbnail, let jpg = UIImage(cgImage: thumbnail).preparingThumbnail(of: Self.fit(thumbnail, 480))?.jpegData(compressionQuality: 0.8) { try? media(id).write(jpg, as: "thumb.jpg") }
         p.modifiedAt = .now; try? context.save(); revision += 1
+        if let thumbnail { saveThumbnail(thumbnail, for: id) }
+    }
+    func saveThumbnail(_ image: CGImage, for id: UUID) {
+        guard let p = project(id), let jpg = UIImage(cgImage: image).preparingThumbnail(of: Self.fit(image, 480))?.jpegData(compressionQuality: 0.8) else { return }
+        try? media(id).write(jpg, as: "thumb.jpg"); p.modifiedAt = .now; try? context.save(); revision += 1
     }
     private static func fit(_ i: CGImage, _ side: CGFloat) -> CGSize { let k = min(1, side / CGFloat(max(i.width, i.height))); return CGSize(width: CGFloat(i.width) * k, height: CGFloat(i.height) * k) }
 
