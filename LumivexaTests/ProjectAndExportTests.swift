@@ -89,6 +89,17 @@ final class FreeAppTests: XCTestCase {
     }
     func testAdsCanBeSwitchedOff() { var p = AdPolicy(config: config(false), launched: .distantPast); for _ in 0..<10 { p.recordExport() }; XCTAssertFalse(p.mayShowInterstitial()) }
     func testConfigurationIsWiredFromTheBundle() { XCTAssertTrue(AdConfiguration.current.bannerID.hasPrefix("ca-app-pub-")); XCTAssertTrue(AdConfiguration.current.appID.contains("~")) }
+    func testMetaStaysOffUntilBothIDsAreReal() {
+        XCTAssertFalse(MetaConfiguration(enabled: true, appID: "", clientToken: "").isConfigured); XCTAssertFalse(MetaConfiguration(enabled: true, appID: "1234567890123456", clientToken: "").isConfigured); XCTAssertFalse(MetaConfiguration(enabled: true, appID: "YOUR_APP_ID", clientToken: "0123456789abcdef0123456789abcdef").isConfigured)
+        XCTAssertTrue(MetaConfiguration(enabled: true, appID: "1234567890123456", clientToken: "0123456789abcdef0123456789abcdef").isConfigured); XCTAssertFalse(MetaConfiguration(enabled: false, appID: "1234567890123456", clientToken: "0123456789abcdef0123456789abcdef").isConfigured)
+    }
+    func testMetaAsksFirstWhereConsentIsRequired() {
+        for r in ["DE", "FR", "GB", "CH", "NO"] { XCTAssertTrue(MetaPolicy.mustAsk(region: r, timeZone: "Africa/Nairobi"), r) }; for r in ["KE", "US", "IN"] { XCTAssertFalse(MetaPolicy.mustAsk(region: r, timeZone: "Africa/Nairobi"), r) }
+        XCTAssertTrue(MetaPolicy.mustAsk(region: "KE", timeZone: "Europe/Berlin")); XCTAssertTrue(MetaPolicy.mustAsk(region: nil, timeZone: "Africa/Nairobi"))
+    }
+    func testMetaCollectionIsOffByDefaultInTheBundle() { for k in ["FacebookAutoLogAppEventsEnabled", "FacebookAdvertiserIDCollectionEnabled", "FBSDKAutoLogMetaDataEnabled", "FBSDKAutoLogProductImprovementEnabled"] { XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: k) as? Bool, false, k) } }
+    func testMetaEventsCarryNoContent() { XCTAssertEqual(MetaEvents.Event.exported(.photo).parameters, ["kind": "photo"]); XCTAssertEqual(MetaEvents.Event.usedTemplate.parameters, [:]); XCTAssertEqual(MetaEvents.Event.finishedIntro.parameters, [:]) }
+    @MainActor func testMetaNeverRunsDuringTests() { XCTAssertFalse(MetaEvents.shared.config.isConfigured); MetaEvents.shared.log(.usedTemplate); XCTAssertFalse(MetaEvents.shared.isRunning) }
     func testPermissionTextsArePresent() { for k in ["NSCameraUsageDescription", "NSMicrophoneUsageDescription", "NSPhotoLibraryUsageDescription", "NSPhotoLibraryAddUsageDescription"] { XCTAssertFalse((Bundle.main.object(forInfoDictionaryKey: k) as? String ?? "").isEmpty, k) }; XCTAssertNotNil(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy")) }
     func testNoPaidWordingAnywhere() { let text = TemplateLibrary.shared.all.map(\.name) + FilterLibrary.shared.all.map(\.name) + StickerLibrary.shared.all.map(\.name); for t in text { for w in ["Premium", "Upgrade", "Unlock", "VIP"] { XCTAssertFalse(t.contains(w), t) } } }
     @MainActor func testSettingsPersist() { let d = UserDefaults(suiteName: "t-\(UUID().uuidString)")!; let s = AppSettings(store: d); s.frameRate = 60; s.appearance = .dark; s.toggleFavourite(filter: "x"); let r = AppSettings(store: d); XCTAssertEqual(r.frameRate, 60); XCTAssertEqual(r.appearance, .dark); XCTAssertTrue(r.favouriteFilters.contains("x")) }

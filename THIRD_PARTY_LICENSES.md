@@ -5,6 +5,7 @@
 | Fluent Emoji (via `@iconify-json/fluent-emoji` 1.2.7) | 220 picture stickers | MIT | https://github.com/microsoft/fluentui-emoji |
 | Real-ESRGAN `realesr-general-x4v3` | Restore and Upscale (2.5 MB, 16-bit Core ML) | BSD 3-Clause | https://github.com/xinntao/Real-ESRGAN |
 | Google Mobile Ads SDK, User Messaging Platform | Optional ads and consent | Google's SDK terms | https://developers.google.com/admob/ios |
+| Facebook SDK for iOS (FacebookCore) 19.x | Measuring installs from Meta ads | Meta's SDK licence | https://github.com/facebook/facebook-ios-sdk |
 | Coffee photo (Rachel Michetti), Chelsea the cat (Stéfan van der Walt) | Sample pictures | CC0 | https://github.com/scikit-image/scikit-image |
 
 Made for Lumivexa: icon, logo, 18 quote stickers, six illustrated scenes, 120 filters, 110 templates and all collage layouts. The scripts that draw them are in `tools/`.

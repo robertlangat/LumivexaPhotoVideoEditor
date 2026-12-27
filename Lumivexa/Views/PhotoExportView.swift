@@ -106,7 +106,7 @@ struct PhotoExportView: View {
         task = Task {
             do {
                 let (url, bytes, size) = try await Task.detached { let i = side.map { image.fitted(longSide: CGFloat($0)) } ?? image; let d = try PhotoExporter.encode(i, format: f, quality: q); return (try PhotoExporter.write(d, ext: f.ext), Int64(d.count), i.extent.size) }.value
-                try Task.checkCancellation(); result = (url, bytes, "\(f.rawValue) · \(Int(size.width)) × \(Int(size.height))"); AdService.shared.recordExport()
+                try Task.checkCancellation(); result = (url, bytes, "\(f.rawValue) · \(Int(size.width)) × \(Int(size.height))"); AdService.shared.recordExport(.photo)
             } catch { self.error = error.asAppError; if self.error != nil { Haptics.error() } }
             busy = false
         }

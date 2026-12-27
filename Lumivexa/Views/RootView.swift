@@ -20,6 +20,7 @@ struct RootView: View {
         .onChange(of: pick) { _, i in if let i { pick = nil; router.open(i) } }
         .fullScreenCover(item: $router.cover, onDismiss: router.coverDismissed) { cover($0) }
         .errorAlert($router.error)
+        .onOpenURL { MetaEvents.shared.open($0) }
     }
     @ViewBuilder private func cover(_ c: AppRouter.Cover) -> some View {
         switch c {
@@ -93,7 +94,7 @@ struct OnboardingView: View {
                     }.tag(i)
                 } }.tabViewStyle(.page(indexDisplayMode: .never))
                 HStack(spacing: 8) { ForEach(0..<3, id: \.self) { i in Capsule().fill(i == page ? AnyShapeStyle(Theme.brand) : AnyShapeStyle(.white.opacity(0.25))).frame(width: i == page ? 26 : 8, height: 8) } }.animation(Theme.spring, value: page).padding(.vertical, 22).accessibilityElement().accessibilityLabel("Page \(page + 1) of 3")
-                GradientButton(title: page == 2 ? "Get Started" : "Next") { if page < 2 { withAnimation(Theme.spring) { page += 1 } } else { settings.hasOnboarded = true } }.frame(maxWidth: 480).padding(.horizontal, 24).padding(.bottom, 20).accessibilityIdentifier("onboarding-next")
+                GradientButton(title: page == 2 ? "Get Started" : "Next") { if page < 2 { withAnimation(Theme.spring) { page += 1 } } else { settings.hasOnboarded = true; MetaEvents.shared.log(.finishedIntro) } }.frame(maxWidth: 480).padding(.horizontal, 24).padding(.bottom, 20).accessibilityIdentifier("onboarding-next")
             }
         }.preferredColorScheme(.dark)
     }

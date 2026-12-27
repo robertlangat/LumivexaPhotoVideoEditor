@@ -6,6 +6,7 @@ Nothing has been submitted. Do these steps when you are ready.
 
 - [ ] Set your team and bundle identifier in `Config/App.xcconfig`
 - [ ] Replace the three AdMob test IDs, or set `ADS_ENABLED = NO`
+- [ ] Add your Meta App ID and client token if you will advertise on Facebook or Instagram (`META_ADS.md`)
 - [ ] Set up a consent message in AdMob under Privacy & messaging (needed for Europe and the UK)
 - [ ] Copy Google's current SKAdNetwork list into `Config/Info.plist` (only Google's own ID is there now)
 - [ ] Put your support address in `Lumivexa/Configuration/AppInfo.swift`
@@ -56,7 +57,9 @@ Nothing has been submitted. Do these steps when you are ready.
 
 With ads **on**, declare what the Google SDK collects. Check Google's current disclosure page first; it usually covers device ID, coarse location, product interaction, advertising data and diagnostics, used for third-party advertising. Mark tracking as *Yes*, because the app shows the tracking prompt.
 
-With ads **off**, answer *Data not collected* and set tracking to *No*. Photos, videos and face positions are never collected in either case.
+With Meta App Events configured, also declare what the Facebook SDK collects: at least device ID (linked, used for tracking), product interaction and crash data, for third-party advertising, developer's advertising and analytics. Check Meta's current App Store privacy guidance when you fill this in.
+
+With ads **off and Meta not configured**, answer *Data not collected* and set tracking to *No*. Photos, videos and face positions are never collected in either case.
 
 **Encryption:** uses only exempt encryption (already declared). **Age rating:** answer the questionnaire honestly, and say yes to advertising.
 

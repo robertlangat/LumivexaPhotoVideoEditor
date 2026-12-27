@@ -6,6 +6,8 @@ Most picture stickers. Copyright Microsoft Corporation. MIT License.
 The upscaling and restoration model. Copyright 2021 Xintao Wang. BSD 3-Clause License.
 ## Google Mobile Ads SDK and User Messaging Platform
 Advertising and consent. Copyright Google LLC. Used under Google's terms.
+## Facebook SDK for iOS
+Measuring our own advertising. Copyright Meta Platforms, Inc. and affiliates. Used under Meta's platform licence.
 ## Sample photographs
 Coffee cup by Rachel Michetti and Chelsea the cat by Stefan van der Walt, from scikit-image. CC0 public domain dedication.
 ## Original work

@@ -40,7 +40,7 @@ struct VideoExportView: View {
             let bg = UIApplication.shared.beginBackgroundTask { task?.cancel() }
             do {
                 let url = try await VideoExporter().export(project, media: media, settings: s) { p in Task { @MainActor in if progress != nil { progress = p } } }
-                let thumb = try? await VideoTools.frame(url, at: min(0.5, project.duration / 2), maxSide: 900); result = (url, Files.size(url), thumb.map { UIImage(cgImage: $0) }, "\(s.container.rawValue) · \(Int(size.width)) × \(Int(size.height)) · \(s.fps) FPS"); AdService.shared.recordExport()
+                let thumb = try? await VideoTools.frame(url, at: min(0.5, project.duration / 2), maxSide: 900); result = (url, Files.size(url), thumb.map { UIImage(cgImage: $0) }, "\(s.container.rawValue) · \(Int(size.width)) × \(Int(size.height)) · \(s.fps) FPS"); AdService.shared.recordExport(.video)
             } catch { self.error = error.asAppError }
             progress = nil; UIApplication.shared.isIdleTimerDisabled = false; UIApplication.shared.endBackgroundTask(bg)
         }
@@ -58,5 +58,5 @@ struct CanvasVideoExportView: View {
             } }.background(Theme.background).navigationTitle(result == nil ? "Export" : "").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { if result == nil { Button("Cancel") { task?.cancel(); dismiss() } } } }
         }.overlay { if let progress { BusyOverlay(title: String(localized: "Exporting…"), progress: progress) { task?.cancel() } } }.errorAlert($error)
     }
-    private func export() { progress = 0; let d = doc, m = media, n = short; task = Task { do { let u = try await CanvasVideoExporter.export(d, media: m, short: n) { p in Task { @MainActor in if progress != nil { progress = p } } }; let t = try? await VideoTools.frame(u, at: 0.3, maxSide: 900); result = (u, Files.size(u), t.map { UIImage(cgImage: $0) }); AdService.shared.recordExport() } catch { self.error = error.asAppError }; progress = nil } }
+    private func export() { progress = 0; let d = doc, m = media, n = short; task = Task { do { let u = try await CanvasVideoExporter.export(d, media: m, short: n) { p in Task { @MainActor in if progress != nil { progress = p } } }; let t = try? await VideoTools.frame(u, at: 0.3, maxSide: 900); result = (u, Files.size(u), t.map { UIImage(cgImage: $0) }); AdService.shared.recordExport(.design) } catch { self.error = error.asAppError }; progress = nil } }
 }

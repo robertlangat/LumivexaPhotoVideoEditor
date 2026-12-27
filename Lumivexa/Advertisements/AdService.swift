@@ -16,28 +16,38 @@ final class AdService: NSObject {
     private(set) var ready = false
     private(set) var privacyOptionsRequired = false
     @ObservationIgnored private var starting = false
+    @ObservationIgnored private var finished = false
     #if canImport(GoogleMobileAds)
     @ObservationIgnored private var interstitial: InterstitialAd?
     #endif
 
     /// Called from Home, never during launch or onboarding. Asks for consent first where the law requires it.
     func startIfNeeded() async {
-        guard config.enabled, !starting, !ready else { return }; starting = true
+        let events = MetaEvents.shared
+        guard config.enabled || events.config.isConfigured, !starting, !ready, !finished else { return }; starting = true
         try? await Task.sleep(for: .seconds(2))
+        var mayRequestAds = config.enabled
         #if canImport(UserMessagingPlatform)
+        if config.enabled {
         let info = ConsentInformation.shared
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in info.requestConsentInfoUpdate(with: RequestParameters()) { _ in c.resume() } }
         if let top = Self.topController { try? await ConsentForm.loadAndPresentIfRequired(from: top) }
         privacyOptionsRequired = info.privacyOptionsRequirementStatus == .required
-        guard info.canRequestAds else { starting = false; return }
+        mayRequestAds = info.canRequestAds
+        }
         #endif
+        // Meta is a separate company from Google, so it gets its own answer.
+        let mayMeasure = await events.resolveChoice(from: Self.topController)
+        guard mayRequestAds || mayMeasure else { starting = false; return }
         if ATTrackingManager.trackingAuthorizationStatus == .notDetermined { _ = await ATTrackingManager.requestTrackingAuthorization() }
+        if mayMeasure { events.start() }
         #if canImport(GoogleMobileAds)
-        _ = await MobileAds.shared.start(); ready = true; await loadInterstitial()
+        if mayRequestAds { _ = await MobileAds.shared.start(); ready = true; await loadInterstitial() }
         #endif
+        if !config.enabled { finished = true }
         starting = false
     }
-    func recordExport() { policy.recordExport() }
+    func recordExport(_ kind: MetaEvents.Export) { policy.recordExport(); MetaEvents.shared.log(.exported(kind)) }
     /// The export screen was closed: the one natural break where a full-screen ad may appear.
     func exportFinished() {
         #if canImport(GoogleMobileAds)

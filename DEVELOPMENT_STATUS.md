@@ -63,6 +63,7 @@ The simulator has no camera, no Neural Engine and no photo library worth testing
 
 - [ ] Apple Developer Team and bundle identifier
 - [ ] Real AdMob IDs (test IDs are in place)
+- [ ] Meta App ID and client token, to advertise on Facebook and Instagram (see `META_ADS.md`). Event delivery can't be tested until these exist
 - [ ] A support email you own: `support@lumivexa.com` is a placeholder
 - [ ] App Store ID, once the app record exists, so "Rate Lumivexa" can open the store
 - [ ] Legal review of the privacy policy and terms

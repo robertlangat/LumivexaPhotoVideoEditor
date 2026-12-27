@@ -18,7 +18,7 @@ cd LumivexaPhotoVideoEditor
 open Lumivexa.xcodeproj
 ```
 
-- **Dependencies:** Xcode downloads the Google Mobile Ads package by itself on first open. If it doesn't, choose File > Packages > Resolve Package Versions.
+- **Dependencies:** Xcode downloads the Google Mobile Ads and Facebook packages by itself on first open. If it doesn't, choose File > Packages > Resolve Package Versions.
 - **Metal toolchain:** Xcode 26 may offer to download it on the first build. Accept, or run `xcodebuild -downloadComponent MetalToolchain`.
 
 ## Configure
@@ -31,6 +31,7 @@ Everything is in [`Config/App.xcconfig`](Config/App.xcconfig).
 | Bundle identifier | `PRODUCT_BUNDLE_IDENTIFIER` |
 | Version and build | `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` |
 | AdMob IDs | `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_INTERSTITIAL_ID` |
+| Meta App Events | `META_APP_ID`, `META_CLIENT_TOKEN`, `META_EVENTS_ENABLED`. See [META_ADS.md](META_ADS.md) |
 | Ads on or off | `ADS_ENABLED = YES` or `NO` |
 
 The AdMob IDs in the repository are Google's public **test** IDs. Replace all three before release, and never tap your own live ads.

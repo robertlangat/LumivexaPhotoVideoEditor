@@ -37,11 +37,23 @@
 	<key>NSMicrophoneUsageDescription</key><string>Lumivexa needs microphone access to record video sound and voice-overs.</string>
 	<key>NSPhotoLibraryUsageDescription</key><string>Lumivexa needs photo library access to select photos and videos for editing.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key><string>Lumivexa needs permission to save your edited photos and videos to your photo library.</string>
-	<key>NSUserTrackingUsageDescription</key><string>Allowing tracking helps keep Lumivexa free by showing more relevant ads. Every feature works the same either way.</string>
+	<key>NSUserTrackingUsageDescription</key><string>This lets us show more relevant ads and see which of our own ads bring people to Lumivexa. Your photos and videos are never shared, and every feature works the same either way.</string>
 	<key>GADApplicationIdentifier</key><string>$(ADMOB_APP_ID)</string>
 	<key>LumivexaAdsEnabled</key><string>$(ADS_ENABLED)</string>
 	<key>LumivexaBannerID</key><string>$(ADMOB_BANNER_ID)</string>
 	<key>LumivexaInterstitialID</key><string>$(ADMOB_INTERSTITIAL_ID)</string>
+	<key>LumivexaMetaEnabled</key><string>$(META_EVENTS_ENABLED)</string>
+	<key>FacebookAppID</key><string>$(META_APP_ID)</string>
+	<key>FacebookClientToken</key><string>$(META_CLIENT_TOKEN)</string>
+	<key>FacebookDisplayName</key><string>Lumivexa</string>
+	<key>FacebookAutoLogAppEventsEnabled</key><false/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key><false/>
+	<key>FBSDKAutoLogMetaDataEnabled</key><false/>
+	<key>FBSDKAutoLogProductImprovementEnabled</key><false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict><key>CFBundleURLSchemes</key><array><string>fb$(META_APP_ID)</string></array></dict>
+	</array>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>

@@ -80,7 +80,7 @@ struct VideoCompressorView: View {
             do {
                 let media = MediaStore(folder: source.deletingLastPathComponent()); let c = try await VideoTools.clip(source.lastPathComponent, media: media); var p = VideoProject(); p.clips = [c]
                 let u = try await VideoExporter().export(p, media: media, settings: s) { v in Task { @MainActor in if progress != nil { progress = v } } }
-                result = (u, Files.size(u), outSize(info, s)); Haptics.success(); AdService.shared.recordExport()
+                result = (u, Files.size(u), outSize(info, s)); Haptics.success(); AdService.shared.recordExport(.compressedVideo)
             } catch { self.error = error.asAppError }
             progress = nil
         }
@@ -145,7 +145,7 @@ struct PhotoCompressorView: View {
             for i in items.indices { do { let img = items[i].image
                 let r = try await Task.detached { let x = s.map { img.fitted(longSide: CGFloat($0)) } ?? img, d = try target.map { try PhotoExporter.encode(x, format: fm, targetBytes: $0) } ?? PhotoExporter.encode(x, format: fm, quality: q); return (try PhotoExporter.write(d, ext: fm.ext), Int64(d.count)) }.value
                 try Task.checkCancellation(); items[i].url = r.0; items[i].after = r.1; progress = Double(i + 1) / Double(items.count) } catch { self.error = error.asAppError; break } }
-            if done { Haptics.success(); AdService.shared.recordExport() }; progress = nil
+            if done { Haptics.success(); AdService.shared.recordExport(.compressedPhoto) }; progress = nil
         }
     }
 }
