@@ -1,6 +1,6 @@
 # Development status
 
-Version 1.0.0 (1). 24 December 2026.
+Version 1.0.0 (1). 27 December 2026.
 
 ## Build and test report
 
@@ -10,7 +10,7 @@ All results come from GitHub Actions on Intel Mac runners (macOS 15). Nothing ha
 |---|---|
 | Debug build, Xcode 16.4, simulator | Succeeds |
 | Release build for devices, Xcode 26, unsigned | Succeeds. App size 21 MB |
-| Unit and integration tests | 53 of 53 pass |
+| Unit and integration tests | 58 of 58 pass |
 | Interface tests, iPhone simulator | 11 of 11 pass |
 | Interface test, iPad simulator, portrait and landscape | Passes |
 | Archive, signing, TestFlight | Not done: needs your Apple Developer account |
@@ -30,6 +30,7 @@ The tests do real work. They render every filter, effect, beauty tool, makeup to
 - **Video editor:** multi-clip timeline, trim, split, cut, reorder, reverse, freeze, 0.25× to 4×, 15 transitions, filters, beauty, background blur, text, stickers, picture-in-picture, voice-over, imported and extracted sound, fades, 480p to 4K
 - **Compressor:** photo batches and video, with target size
 - **App:** onboarding, home, projects, settings, storage, light and dark, ads that can be switched off
+- **Advertising the app:** Meta App Events, off until your IDs are added and the person's choice allows it. The live connection to Meta is untested
 
 ## Needs a real iPhone or iPad
 
