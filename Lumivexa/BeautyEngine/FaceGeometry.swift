@@ -92,10 +92,11 @@ extension Array where Element == CGPoint {
 enum FaceDetector {
     /// Detects faces in an upright picture. Synchronous; call off the main thread.
     static func detect(in image: CIImage, longSide: CGFloat = 1280) -> [FaceGeometry] {
-        let small = image.atOrigin().fitted(longSide: longSide)
+        // Hand Vision a finished bitmap. Lending it the shared drawing context would stall every preview while its model loads.
+        guard let small = RenderContext.cgImage(image.atOrigin().fitted(longSide: longSide)) else { return [] }
         let request = VNDetectFaceLandmarksRequest()
         request.constellation = .constellation76Points
-        do { try VNImageRequestHandler(ciImage: small, options: [.ciContext: RenderContext.shared]).perform([request]) } catch { return [] }
+        do { try VNImageRequestHandler(cgImage: small, options: [:]).perform([request]) } catch { return [] }
         return (request.results ?? []).compactMap(FaceGeometry.init).sorted { $0.box.width > $1.box.width }
     }
     static func detect(in buffer: CVPixelBuffer) -> [FaceGeometry] {
