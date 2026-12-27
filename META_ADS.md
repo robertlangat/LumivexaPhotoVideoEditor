@@ -40,7 +40,7 @@ The App ID is on the dashboard. The client token is under **App settings > Advan
 | `TemplateUsed` | A template was opened |
 | `MediaExported` | An export finished. `kind`: photo, video, design, compressedVideo or compressedPhoto |
 
-Never sent: photos, videos, text, file or project names, face data, or which filter or template was chosen. Meta's optional collection of screen titles and screen layouts is off. Leave "Automatically include more app event details" and "Automatically send more app information" off in Events Manager too.
+Never sent: photos, videos, text, file or project names, face data, or which filter or template was chosen. The SDK version used here doesn't collect screen titles or screen layouts. Newer versions do by default; the project already opts out of both, so it stays that way after an update.
 
 ## Privacy
 
@@ -50,4 +50,8 @@ Never sent: photos, videos, text, file or project names, face data, or which fil
 
 Have a lawyer confirm this suits the countries you launch in, including Kenya's Data Protection Act. The privacy policy draft already describes it.
 
-To remove Meta completely, set `META_EVENTS_ENABLED = NO`.
+## SDK version
+
+Pinned to 18.0.3 on purpose. Versions 18.1.0 to 19.0.1 can crash at launch on iOS 17 and 18, according to Meta's changelog. Version 19.1.0 fixes that but was built with a newer Swift compiler (6.4) than Xcode 16 or the Xcode 26 used for the test builds. Move to 19.1.0 or later once you build with an Xcode that has Swift 6.4, and run the tests again.
+
+To stop Meta completely, set `META_EVENTS_ENABLED = NO`.

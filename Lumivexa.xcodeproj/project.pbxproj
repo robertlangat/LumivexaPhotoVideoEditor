@@ -87,7 +87,7 @@
 
 /* Begin XCRemoteSwiftPackageReference section */
 		A10000000000000000000B03 /* XCRemoteSwiftPackageReference */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 12.0.0; }; };
-		A10000000000000000000B13 /* XCRemoteSwiftPackageReference */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/facebook/facebook-ios-sdk.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 19.1.0; }; };
+		A10000000000000000000B13 /* XCRemoteSwiftPackageReference */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/facebook/facebook-ios-sdk.git"; requirement = {kind = exactVersion; version = 18.0.3; }; };
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */

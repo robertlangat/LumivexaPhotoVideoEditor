@@ -22,6 +22,8 @@ enum MetaPolicy {
 }
 
 /// Meta App Events, used to advertise Lumivexa itself on Facebook and Instagram.
+/// Pinned to 18.0.3: 18.1.0–19.0.1 can crash at launch on iOS 17 and 18 (Meta issue 3997), and 19.x needs a newer Xcode
+/// and adds screen-title and layout collection. Info.plist already opts out of both for when it is updated.
 /// The SDK isn't started until the IDs are set and the person's choice allows it, and it never blocks a feature.
 @MainActor @Observable
 final class MetaEvents {
@@ -65,8 +67,7 @@ final class MetaEvents {
         let s = Settings.shared
         s.isAutoLogAppEventsEnabled = true          // installs and opens
         s.isAdvertiserIDCollectionEnabled = true    // iOS supplies it only if tracking was allowed
-        s.isMetaDataCollectionEnabled = false       // screen titles, outgoing links
-        s.isAutoLogProductImprovementEnabled = false   // samples of the screen layout
+        AppEvents.shared.flushBehavior = .auto
         if !initialised { ApplicationDelegate.shared.initializeSDK(); initialised = true } else { AppEvents.shared.activateApp() }
         isRunning = true
         let queued = waiting; waiting = []; queued.forEach(send)
@@ -79,6 +80,7 @@ final class MetaEvents {
         #if canImport(FacebookCore)
         guard initialised else { return }
         Settings.shared.isAutoLogAppEventsEnabled = false; Settings.shared.isAdvertiserIDCollectionEnabled = false
+        AppEvents.shared.flushBehavior = .explicitOnly   // and nothing already queued leaves the phone
         #endif
     }
 
