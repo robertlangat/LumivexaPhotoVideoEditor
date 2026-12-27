@@ -39,6 +39,8 @@ The simulator has no camera, no Neural Engine and no photo library worth testing
 - [ ] Every camera control, on both cameras, held upright and sideways. Check that saved photos and videos are the right way up, especially front-camera video recorded sideways
 - [ ] Beauty and makeup on real faces: several people, a range of skin tones, glasses, beards, side views, movement. The tests use a drawn face with known positions, so tuning on real faces is still to do
 - [ ] Frame rate and heat with beauty on at 4K and 60 FPS
+- [ ] Camera start-up with beauty on. On the test Macs the first photo sometimes took over two minutes and the test needed its retry; in one earlier run both tries failed. The delay is probably Apple's face model loading without a GPU, but that is not confirmed. Check that the first beauty photo after installing is quick
+- [ ] Meta events arriving in Events Manager, and a clean launch once your Meta IDs are in place (`META_ADS.md`)
 - [ ] Video editor responsiveness. In two test runs it stopped responding for up to 30 seconds on the first try, then passed. The likely cause is software-only video rendering on the test Macs, but that is not confirmed
 - [ ] Subject cut-out. Apple's foreground model doesn't run in the simulator
 - [ ] Upscaling time and memory on your oldest supported iPhone
